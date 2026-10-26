@@ -29,13 +29,20 @@ export const Route = createFileRoute("/products")({
   component: Products,
 });
 
-type SortKey = "featured" | "price-asc" | "price-desc";
-
-function materialOf(materials: string[]) {
-  return materials;
-}
-
-function Products() {
+  const materials = useMemo(() => {
+    const found = new Set<string>();
+    for (const p of products) {
+      for (const spec of p.specs) {
+        if (spec.label === "Material" || spec.label === "Materials") {
+          for (const part of spec.value.split(/[,/]/)) {
+            const clean = part.trim();
+            if (clean) found.add(clean);
+          }
+        }
+      }
+    }
+    return Array.from(found).sort((a, b) => a.localeCompare(b));
+  }, []);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [material, setMaterial] = useState<string>("all");
