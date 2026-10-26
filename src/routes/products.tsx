@@ -29,27 +29,16 @@ export const Route = createFileRoute("/products")({
   component: Products,
 });
 
-  const materials = useMemo(() => {
-    const found = new Set<string>();
-    for (const p of products) {
-      for (const spec of p.specs) {
-        if (spec.label === "Material" || spec.label === "Materials") {
-          for (const part of spec.value.split(/[,/]/)) {
-            const clean = part.trim();
-            if (clean) found.add(clean);
-          }
-        }
-      }
-    }
-    return Array.from(found).sort((a, b) => a.localeCompare(b));
-  }, []);
+type SortKey = "featured" | "price-asc" | "price-desc";
+
+function Products() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [material, setMaterial] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [pending, setPending] = useState(false);
 
-  // Simulated loading state keeps search/filters honest on slow devices.
+  // Short simulated loading state keeps search and filter changes smooth.
   useEffect(() => {
     if (!pending) return;
     const t = window.setTimeout(() => setPending(false), 220);
@@ -62,14 +51,10 @@ export const Route = createFileRoute("/products")({
       for (const spec of p.specs) {
         if (spec.label === "Material" || spec.label === "Materials") {
           for (const part of spec.value.split(/[,/]/)) {
-            materialOf;
             const clean = part.trim();
             if (clean) found.add(clean);
           }
         }
-      }
-      if (p.needsVerification?.some((v) => v.toLowerCase().includes("material"))) {
-        // unverified materials are excluded from the filter list
       }
     }
     return Array.from(found).sort((a, b) => a.localeCompare(b));
@@ -209,7 +194,7 @@ export const Route = createFileRoute("/products")({
           {/* Results */}
           <div aria-live="polite" className="mt-10">
             {pending ? (
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="animate-pulse rounded-md border border-border bg-card">
                     <div className="aspect-[4/5] bg-muted" />
