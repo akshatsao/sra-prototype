@@ -16,11 +16,7 @@ function Wordmark({ inverted = false }: { inverted?: boolean }) {
       >
         SRA
       </span>
-      <span
-        className={`eyebrow hidden sm:block ${
-          inverted ? "text-champagne" : "text-gold-deep"
-        }`}
-      >
+      <span className={`eyebrow hidden sm:block ${inverted ? "text-champagne" : "text-gold-deep"}`}>
         Gifts &amp; Awards
       </span>
     </Link>
@@ -113,10 +109,7 @@ export function SiteHeader() {
             <ul className="flex flex-col">
               {navigation.map((item) => (
                 <li key={item.to} className="border-b border-border/60 last:border-0">
-                  <Link
-                    to={item.to}
-                    className="block py-3.5 font-display text-xl text-navy"
-                  >
+                  <Link to={item.to} className="block py-3.5 font-display text-xl text-navy">
                     {item.label}
                   </Link>
                 </li>

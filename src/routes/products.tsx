@@ -91,7 +91,8 @@ function Products() {
   const chipBase =
     "rounded-full border px-4 py-1.5 text-xs font-semibold tracking-wide transition-colors";
   const chipActive = "border-gold bg-gold text-deep-navy";
-  const chipIdle = "border-border bg-transparent text-charcoal hover:border-gold/60 hover:text-gold-deep";
+  const chipIdle =
+    "border-border bg-transparent text-charcoal hover:border-gold/60 hover:text-gold-deep";
 
   return (
     <>
@@ -106,7 +107,10 @@ function Products() {
           {/* Toolbar */}
           <div className="grid gap-4 rounded-md border border-border bg-card p-4 sm:p-5 lg:grid-cols-[1.4fr_1fr_1fr]">
             <div>
-              <label htmlFor="prod-search" className="mb-1.5 block text-xs font-semibold text-charcoal">
+              <label
+                htmlFor="prod-search"
+                className="mb-1.5 block text-xs font-semibold text-charcoal"
+              >
                 Search by name or code
               </label>
               <input
@@ -122,7 +126,10 @@ function Products() {
               />
             </div>
             <div>
-              <label htmlFor="prod-material" className="mb-1.5 block text-xs font-semibold text-charcoal">
+              <label
+                htmlFor="prod-material"
+                className="mb-1.5 block text-xs font-semibold text-charcoal"
+              >
                 Material
               </label>
               <select
@@ -143,7 +150,10 @@ function Products() {
               </select>
             </div>
             <div>
-              <label htmlFor="prod-sort" className="mb-1.5 block text-xs font-semibold text-charcoal">
+              <label
+                htmlFor="prod-sort"
+                className="mb-1.5 block text-xs font-semibold text-charcoal"
+              >
                 Sort by price
               </label>
               <select
@@ -163,7 +173,11 @@ function Products() {
           </div>
 
           {/* Category chips */}
-          <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by collection">
+          <div
+            className="mt-6 flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter by collection"
+          >
             <button
               type="button"
               onClick={() => {
@@ -194,7 +208,10 @@ function Products() {
           {/* Results */}
           <div aria-live="polite" className="mt-10">
             {pending ? (
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+              <div
+                className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                aria-hidden="true"
+              >
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="animate-pulse rounded-md border border-border bg-card">
                     <div className="aspect-[4/5] bg-muted" />
@@ -213,8 +230,8 @@ function Products() {
                   Nothing here fits those filters yet.
                 </h2>
                 <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-charcoal">
-                  Try a different search term, material or collection — or tell us what
-                  you're looking for and we'll suggest options.
+                  Try a different search term, material or collection — or tell us what you're
+                  looking for and we'll suggest options.
                 </p>
                 <div className="mt-7 flex flex-wrap justify-center gap-3">
                   <button
@@ -236,8 +253,7 @@ function Products() {
               <>
                 <p className="mb-6 text-sm text-muted-foreground">
                   Showing {results.length} of {products.length} products
-                  {category !== "all" &&
-                    ` in ${categories.find((c) => c.slug === category)?.name}`}
+                  {category !== "all" && ` in ${categories.find((c) => c.slug === category)?.name}`}
                   {material !== "all" && ` · ${material}`}
                   {query.trim() && ` · “${query.trim()}”`}
                 </p>

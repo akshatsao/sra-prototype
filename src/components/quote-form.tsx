@@ -51,16 +51,16 @@ export function QuoteForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
 
-  const set = (field: keyof typeof values) => (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => setValues((v) => ({ ...v, [field]: e.target.value }));
+  const set =
+    (field: keyof typeof values) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setValues((v) => ({ ...v, [field]: e.target.value }));
 
   function validate(): FieldErrors {
     const next: FieldErrors = {};
     if (!values.name.trim()) next.name = "Please enter your name.";
     if (!values.phone.trim()) next.phone = "Please enter your phone number.";
-    else if (!PHONE_RE.test(values.phone.trim()))
-      next.phone = "Please enter a valid phone number.";
+    else if (!PHONE_RE.test(values.phone.trim())) next.phone = "Please enter a valid phone number.";
     if (!values.productOrCategory.trim())
       next.productOrCategory = "Tell us the product or category you need.";
     if (!values.quantity.trim()) {
@@ -104,23 +104,29 @@ export function QuoteForm({
         </h3>
         <p className="mt-3 text-sm leading-relaxed text-charcoal">
           Your enquiry for <strong>{values.productOrCategory}</strong>
-          {values.quantity ? ` (approx. ${values.quantity})` : ""} has been
-          prepared. To place this enquiry directly, call{" "}
+          {values.quantity ? ` (approx. ${values.quantity})` : ""} has been prepared. To place this
+          enquiry directly, call{" "}
           <a href={company.phoneHref} className="font-semibold text-gold-deep">
             {company.phone}
           </a>
           .
         </p>
         <p className="mt-3 rounded-sm bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
-          Note: this website is currently a design preview — enquiries are not
-          sent or stored online. Your details stay on this screen only; please
-          share them over a call.
+          Note: this website is currently a design preview — enquiries are not sent or stored
+          online. Your details stay on this screen only; please share them over a call.
         </p>
         <button
           type="button"
           onClick={() => {
             setStatus("idle");
-            setValues((v) => ({ ...v, name: "", phone: "", quantity: "", requiredByDate: "", additionalInfo: "" }));
+            setValues((v) => ({
+              ...v,
+              name: "",
+              phone: "",
+              quantity: "",
+              requiredByDate: "",
+              additionalInfo: "",
+            }));
           }}
           className="mt-6 text-sm font-semibold text-navy underline underline-offset-4 hover:text-gold-deep"
         >
@@ -237,7 +243,8 @@ export function QuoteForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="qf-delivery" className={labelClass}>
-            Delivery location <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+            Delivery location{" "}
+            <span className="text-xs font-normal text-muted-foreground">(optional)</span>
           </label>
           <input
             id="qf-delivery"
@@ -252,7 +259,8 @@ export function QuoteForm({
         </div>
         <div>
           <label htmlFor="qf-date" className={labelClass}>
-            Required by <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+            Required by{" "}
+            <span className="text-xs font-normal text-muted-foreground">(optional)</span>
           </label>
           <input
             id="qf-date"
@@ -304,7 +312,9 @@ export function QuoteForm({
           disabled={status === "submitting"}
           className="inline-flex items-center justify-center rounded-sm bg-navy px-8 py-3.5 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {status === "submitting" ? "Preparing your enquiry…" : (defaults.submitLabel ?? "Request a Quote")}
+          {status === "submitting"
+            ? "Preparing your enquiry…"
+            : (defaults.submitLabel ?? "Request a Quote")}
         </button>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Prefer to speak directly? Call{" "}

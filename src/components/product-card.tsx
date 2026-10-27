@@ -20,9 +20,7 @@ export function ProductCard({ product }: { product: Product }) {
         />
       </div>
       <div className="p-5">
-        {category && (
-          <p className="eyebrow text-[0.6rem] text-gold-deep">{category.name}</p>
-        )}
+        {category && <p className="eyebrow text-[0.6rem] text-gold-deep">{category.name}</p>}
         <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-navy">
           {product.name}
         </h3>
@@ -32,9 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="mt-4 flex items-baseline justify-between border-t border-border pt-4">
           <p className="text-sm font-semibold text-navy">
             {formatPrice(product.price)}
-            <span className="ml-1 text-xs font-normal text-muted-foreground">
-              / {product.unit}
-            </span>
+            <span className="ml-1 text-xs font-normal text-muted-foreground">/ {product.unit}</span>
           </p>
           <span className="text-xs font-semibold text-gold-deep transition-transform group-hover:translate-x-0.5">
             View →

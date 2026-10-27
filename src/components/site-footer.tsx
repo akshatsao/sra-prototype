@@ -9,12 +9,8 @@ export function SiteFooter() {
           {/* Brand */}
           <div>
             <p className="font-display text-2xl font-bold text-ivory">SRA</p>
-            <p className="eyebrow mt-1 text-[0.65rem] text-champagne">
-              Gifts &amp; Awards
-            </p>
-            <p className="mt-5 text-sm leading-relaxed text-ivory/70">
-              {company.tagline}
-            </p>
+            <p className="eyebrow mt-1 text-[0.65rem] text-champagne">Gifts &amp; Awards</p>
+            <p className="mt-5 text-sm leading-relaxed text-ivory/70">{company.tagline}</p>
             <p className="mt-5 text-sm leading-relaxed text-ivory/70">
               {company.contactPerson}, {company.contactPersonRole}
             </p>
@@ -36,9 +32,7 @@ export function SiteFooter() {
             >
               {company.phone}
             </a>
-            <p className="mt-3 text-xs text-ivory/50">
-              GSTIN: {company.gst}
-            </p>
+            <p className="mt-3 text-xs text-ivory/50">GSTIN: {company.gst}</p>
           </div>
 
           {/* Pages */}
@@ -47,10 +41,7 @@ export function SiteFooter() {
             <ul className="mt-5 space-y-2.5 text-sm">
               {navigation.map((item) => (
                 <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="text-ivory/70 transition-colors hover:text-gold"
-                  >
+                  <Link to={item.to} className="text-ivory/70 transition-colors hover:text-gold">
                     {item.label}
                   </Link>
                 </li>
@@ -86,12 +77,11 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 border-t border-ivory/10 pt-6 text-xs text-ivory/50">
-          <p>
-            Prices shown across this site are indicative and subject to
-            confirmation.
-          </p>
+          <p>Prices shown across this site are indicative and subject to confirmation.</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <p>© {new Date().getFullYear()} {company.name}.</p>
+            <p>
+              © {new Date().getFullYear()} {company.name}.
+            </p>
             <a
               href={company.existingWebsite}
               target="_blank"
