@@ -5,7 +5,7 @@ import { company, siteContent } from "@/config/site";
 
 export const Route = createFileRoute("/request-quote")({
   validateSearch: (search: Record<string, unknown>): { product?: string } => {
-    const product = search.product;
+    const product = search["product"];
     return typeof product === "string" && product.trim()
       ? { product: product.trim().slice(0, 200) }
       : {};
@@ -59,10 +59,9 @@ function RequestQuotePage() {
               </p>
             )}
             <QuoteForm
-              defaults={{
-                productOrCategory: product,
-                submitLabel: "Send Request",
-              }}
+              defaults={product
+                ? { productOrCategory: product, submitLabel: "Send Request" }
+                : { submitLabel: "Send Request" }}
             />
           </div>
 
