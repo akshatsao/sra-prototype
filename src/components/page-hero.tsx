@@ -57,9 +57,7 @@ export function SectionHeading({
   const dark = tone === "dark";
   return (
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      {eyebrow && (
-        <p className={`eyebrow ${dark ? "text-gold" : "text-gold-deep"}`}>{eyebrow}</p>
-      )}
+      {eyebrow && <p className={`eyebrow ${dark ? "text-gold" : "text-gold-deep"}`}>{eyebrow}</p>}
       <h2
         className={`mt-3 font-display text-3xl font-semibold leading-[1.12] sm:text-4xl ${
           dark ? "text-ivory" : "text-navy"

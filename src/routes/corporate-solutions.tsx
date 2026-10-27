@@ -114,13 +114,10 @@ function CorporateSolutions() {
               Start the conversation
             </h2>
             <p className="mt-2 mb-8 text-sm text-muted-foreground">
-              Tell us the occasion, the products you're considering and your
-              quantities — we'll respond with product-specific options.
+              Tell us the occasion, the products you're considering and your quantities — we'll
+              respond with product-specific options.
             </p>
-            <QuoteForm
-              defaults={{ submitLabel: "Send Enquiry" }}
-              compact
-            />
+            <QuoteForm defaults={{ submitLabel: "Send Enquiry" }} compact />
           </div>
           <aside className="rounded-md border border-border bg-muted/60 p-7">
             <h2 className="eyebrow text-gold-deep">Your contact</h2>

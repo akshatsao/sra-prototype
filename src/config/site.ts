@@ -125,15 +125,60 @@ export const navigation: NavLink[] = [
 /* --------------------------- Categories --------------------------- */
 
 export const categories: Category[] = [
-  { slug: "plastic-trophies", name: "Plastic Trophies", tagline: "Classic cups and figurines for every stage.", image: catPlastic },
-  { slug: "wooden-mementos", name: "Wooden Mementos", tagline: "Warm wood, finished with fine metalwork.", image: catWooden },
-  { slug: "display-items", name: "Display Items", tagline: "Standees, boards and retail display essentials.", image: catDisplay },
-  { slug: "corporate-gifts", name: "Corporate Gifts", tagline: "Considered gift sets for teams and clients.", image: catCorporate },
-  { slug: "sports-trophies", name: "Sports Trophies", tagline: "Victory pieces for tournaments and leagues.", image: catSports },
-  { slug: "crystal-trophies", name: "Crystal Trophies", tagline: "Faceted glass, cut to catch the light.", image: catCrystal },
-  { slug: "mementos-plaques", name: "Mementos & Plaques", tagline: "Metal and wood keepsakes of recognition.", image: catPlaques },
-  { slug: "sign-boards-signage", name: "Sign Boards & Signage", tagline: "Illuminated and dimensional business signage.", image: catSignage },
-  { slug: "other-products", name: "Other Products", tagline: "Gifts and awards that fit no single shelf.", image: catCorporate },
+  {
+    slug: "plastic-trophies",
+    name: "Plastic Trophies",
+    tagline: "Classic cups and figurines for every stage.",
+    image: catPlastic,
+  },
+  {
+    slug: "wooden-mementos",
+    name: "Wooden Mementos",
+    tagline: "Warm wood, finished with fine metalwork.",
+    image: catWooden,
+  },
+  {
+    slug: "display-items",
+    name: "Display Items",
+    tagline: "Standees, boards and retail display essentials.",
+    image: catDisplay,
+  },
+  {
+    slug: "corporate-gifts",
+    name: "Corporate Gifts",
+    tagline: "Considered gift sets for teams and clients.",
+    image: catCorporate,
+  },
+  {
+    slug: "sports-trophies",
+    name: "Sports Trophies",
+    tagline: "Victory pieces for tournaments and leagues.",
+    image: catSports,
+  },
+  {
+    slug: "crystal-trophies",
+    name: "Crystal Trophies",
+    tagline: "Faceted glass, cut to catch the light.",
+    image: catCrystal,
+  },
+  {
+    slug: "mementos-plaques",
+    name: "Mementos & Plaques",
+    tagline: "Metal and wood keepsakes of recognition.",
+    image: catPlaques,
+  },
+  {
+    slug: "sign-boards-signage",
+    name: "Sign Boards & Signage",
+    tagline: "Illuminated and dimensional business signage.",
+    image: catSignage,
+  },
+  {
+    slug: "other-products",
+    name: "Other Products",
+    tagline: "Gifts and awards that fit no single shelf.",
+    image: catCorporate,
+  },
 ];
 
 /* --------------------------- Products --------------------------- */
@@ -597,8 +642,7 @@ export const products: Product[] = [
       { label: "Material", value: "Crystal" },
       { label: "Unit", value: "Per piece" },
     ],
-    description:
-      "An 8-inch crystal trophy that brings glass clarity to mid-range award budgets.",
+    description: "An 8-inch crystal trophy that brings glass clarity to mid-range award budgets.",
     image: catCrystal,
   },
   {
@@ -614,8 +658,7 @@ export const products: Product[] = [
       { label: "Material", value: "Crystal" },
       { label: "Unit", value: "Per piece" },
     ],
-    description:
-      "A taller crystal silhouette reserved for headline awards at annual ceremonies.",
+    description: "A taller crystal silhouette reserved for headline awards at annual ceremonies.",
     image: catCrystal,
   },
 
@@ -754,8 +797,7 @@ export const products: Product[] = [
       { label: "Listed height", value: "Around 10 inches (as listed)" },
       { label: "Unit", value: "Per piece" },
     ],
-    description:
-      "A printed corporate achiever trophy with an approximate 10-inch listed height.",
+    description: "A printed corporate achiever trophy with an approximate 10-inch listed height.",
     image: catCorporate,
   },
   {
@@ -786,8 +828,7 @@ export const siteContent: SiteContent = {
       "Discover thoughtfully selected trophies, personalised mementos, corporate gifts and signage for businesses, institutions, events and special occasions.",
     primaryCta: { label: "Explore Collection", to: "/products" },
     secondaryCta: { label: "Request a Bulk Quote", to: "/request-quote" },
-    audienceNote:
-      "Serving corporate, institutional and individual buyers.",
+    audienceNote: "Serving corporate, institutional and individual buyers.",
   },
   collections: {
     title: "Made for Moments That Matter.",
@@ -827,8 +868,7 @@ export const siteContent: SiteContent = {
   personalisation: {
     title: "Make It Personal. Make It Memorable.",
     subtext: "Engraving, print and presentation details that carry a name, a date, a message.",
-    body:
-      "Buyers can enquire about the customisation available on each product — from name engraving on metal plates to printed and sticker-printed finishes — along with bulk-order requirements. Share your artwork and quantities, and we will confirm what is possible on the specific products you have in mind.",
+    body: "Buyers can enquire about the customisation available on each product — from name engraving on metal plates to printed and sticker-printed finishes — along with bulk-order requirements. Share your artwork and quantities, and we will confirm what is possible on the specific products you have in mind.",
     cta: { label: "Request a Custom Quote", to: "/request-quote" },
   },
   whyUs: {
@@ -858,8 +898,14 @@ export const siteContent: SiteContent = {
       "A straightforward process from first enquiry to delivered awards — and we would be glad to share client feedback as it is approved for publication.",
     processSteps: [
       { title: "Enquire", text: "Share the occasion, products and quantities you have in mind." },
-      { title: "Shortlist", text: "Receive product options and indicative pricing to choose from." },
-      { title: "Confirm", text: "Approve products, customisation details and the final quotation." },
+      {
+        title: "Shortlist",
+        text: "Receive product options and indicative pricing to choose from.",
+      },
+      {
+        title: "Confirm",
+        text: "Approve products, customisation details and the final quotation.",
+      },
       { title: "Delivered", text: "We prepare your order and keep you posted through completion." },
     ],
   },

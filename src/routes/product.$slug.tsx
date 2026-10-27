@@ -1,13 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
-import {
-  formatPrice,
-  getCategory,
-  getProduct,
-  relatedProducts,
-  siteContent,
-} from "@/config/site";
+import { formatPrice, getCategory, getProduct, relatedProducts, siteContent } from "@/config/site";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: ({ params }) => {
@@ -66,11 +60,15 @@ function ProductPage() {
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
             <ol className="flex flex-wrap items-center gap-1.5">
               <li>
-                <Link to="/" className="hover:text-gold-deep">Home</Link>
+                <Link to="/" className="hover:text-gold-deep">
+                  Home
+                </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <Link to="/products" className="hover:text-gold-deep">Products</Link>
+                <Link to="/products" className="hover:text-gold-deep">
+                  Products
+                </Link>
               </li>
               <li aria-hidden="true">/</li>
               {category && (
@@ -87,7 +85,9 @@ function ProductPage() {
                   <li aria-hidden="true">/</li>
                 </>
               )}
-              <li className="text-charcoal" aria-current="page">{product.name}</li>
+              <li className="text-charcoal" aria-current="page">
+                {product.name}
+              </li>
             </ol>
           </nav>
 
@@ -132,7 +132,10 @@ function ProductPage() {
               {/* Specs */}
               <dl className="mt-7 grid gap-x-10 gap-y-3 sm:grid-cols-2">
                 {product.specs.map((spec) => (
-                  <div key={spec.label} className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-2.5">
+                  <div
+                    key={spec.label}
+                    className="flex items-baseline justify-between gap-4 border-b border-border/60 pb-2.5"
+                  >
                     <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
                       {spec.label}
                     </dt>
@@ -147,9 +150,8 @@ function ProductPage() {
                   className="mt-6 rounded-sm border border-gold/50 bg-champagne/40 px-4 py-3 text-xs leading-relaxed text-charcoal"
                 >
                   <strong className="text-navy">Pending verification:</strong>{" "}
-                  {product.needsVerification.join(", ")} — this listing detail needs
-                  confirmation from the client before ordering. Mention it in your
-                  enquiry and we will confirm.
+                  {product.needsVerification.join(", ")} — this listing detail needs confirmation
+                  from the client before ordering. Mention it in your enquiry and we will confirm.
                 </p>
               )}
 
@@ -180,9 +182,15 @@ function ProductPage() {
 
       {/* Related */}
       {related.length > 0 && (
-        <section className="border-t border-border bg-muted/60 py-16" aria-labelledby="related-title">
+        <section
+          className="border-t border-border bg-muted/60 py-16"
+          aria-labelledby="related-title"
+        >
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <h2 id="related-title" className="font-display text-2xl font-semibold text-navy sm:text-3xl">
+            <h2
+              id="related-title"
+              className="font-display text-2xl font-semibold text-navy sm:text-3xl"
+            >
               More from {category?.name}
             </h2>
             <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

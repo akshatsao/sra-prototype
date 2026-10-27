@@ -50,7 +50,9 @@ function ContactPage() {
               </a>
               <address className="mt-6 not-italic text-sm leading-relaxed text-ivory/70">
                 {company.addressLines.map((line) => (
-                  <span key={line} className="block">{line}</span>
+                  <span key={line} className="block">
+                    {line}
+                  </span>
                 ))}
               </address>
               <p className="mt-4 text-xs text-ivory/50">GSTIN: {company.gst}</p>
@@ -68,25 +70,19 @@ function ContactPage() {
                 >
                   {company.existingWebsiteLabel}
                 </a>{" "}
-                and our IndiaMART marketplace listing remain available — reach us
-                through whichever channel suits you.
+                and our IndiaMART marketplace listing remain available — reach us through whichever
+                channel suits you.
               </p>
             </div>
           </div>
 
           {/* Enquiry form */}
           <div className="rounded-md border border-border bg-card p-6 sm:p-10">
-            <h2 className="font-display text-2xl font-semibold text-navy">
-              Send an enquiry
-            </h2>
+            <h2 className="font-display text-2xl font-semibold text-navy">Send an enquiry</h2>
             <p className="mt-2 mb-8 text-sm text-muted-foreground">
-              Fill in what you know — we will follow up with product options and
-              indicative pricing.
+              Fill in what you know — we will follow up with product options and indicative pricing.
             </p>
-            <QuoteForm
-              defaults={{ submitLabel: "Send Enquiry" }}
-              compact
-            />
+            <QuoteForm defaults={{ submitLabel: "Send Enquiry" }} compact />
           </div>
         </div>
       </section>

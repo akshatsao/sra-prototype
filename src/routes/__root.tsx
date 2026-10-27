@@ -89,7 +89,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Premium trophies, mementos, corporate gifts, display items and signage for businesses, institutions, events and special occasions. Request a bulk quote today.",
       },
       { name: "author", content: "SRA Gifts & Awards" },
-      { property: "og:title", content: "SRA Gifts & Awards — Trophies, Mementos, Corporate Gifts & Signage" },
+      {
+        property: "og:title",
+        content: "SRA Gifts & Awards — Trophies, Mementos, Corporate Gifts & Signage",
+      },
       {
         property: "og:description",
         content:

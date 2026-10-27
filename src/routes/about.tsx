@@ -61,10 +61,10 @@ function AboutPage() {
               subtext="From stage trophies to boardroom gifting and illuminated signage, the collection is built to cover the many ways achievement is celebrated."
             />
             <p className="mt-6 max-w-xl text-base leading-relaxed text-charcoal">
-              {company.name} is led by {company.contactPerson}, {company.contactPersonRole},
-              and is based in Noida, Uttar Pradesh. Buyers can browse the catalogue,
-              shortlist products and request a quotation for exactly what they need —
-              whether that's a handful of mementos or a full event's worth of awards.
+              {company.name} is led by {company.contactPerson}, {company.contactPersonRole}, and is
+              based in Noida, Uttar Pradesh. Buyers can browse the catalogue, shortlist products and
+              request a quotation for exactly what they need — whether that's a handful of mementos
+              or a full event's worth of awards.
             </p>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-charcoal">
               Our existing website{" "}
@@ -76,8 +76,8 @@ function AboutPage() {
               >
                 {company.existingWebsiteLabel}
               </a>{" "}
-              and IndiaMART listing remain active; this site complements them with a
-              closer look at the collection.
+              and IndiaMART listing remain active; this site complements them with a closer look at
+              the collection.
             </p>
             <div className="mt-9 flex flex-wrap gap-4">
               <Link
@@ -160,7 +160,9 @@ function AboutPage() {
               <Reveal key={step.title} delay={i * 70}>
                 <li className="border-t border-gold/50 pt-5">
                   <p className="eyebrow text-gold-deep">Step {i + 1}</p>
-                  <h3 className="mt-2 font-display text-xl font-semibold text-navy">{step.title}</h3>
+                  <h3 className="mt-2 font-display text-xl font-semibold text-navy">
+                    {step.title}
+                  </h3>
                   <p className="mt-2 text-sm leading-relaxed text-charcoal">{step.text}</p>
                 </li>
               </Reveal>

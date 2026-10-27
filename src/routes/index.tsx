@@ -6,12 +6,7 @@ import aboutImage from "@/assets/about.png";
 import { Reveal } from "@/components/reveal";
 import { ProductCard } from "@/components/product-card";
 import { SectionHeading } from "@/components/page-hero";
-import {
-  categories,
-  featuredProducts,
-  siteContent,
-  company,
-} from "@/config/site";
+import { categories, featuredProducts, siteContent, company } from "@/config/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -70,10 +65,11 @@ function Hero() {
               {hero.secondaryCta.label}
             </Link>
           </div>
-          <p className="animate-fade-up mt-8 text-sm text-muted-foreground">
-            {hero.audienceNote}
-          </p>
-          <div className="animate-fade-up mt-10 hidden items-center gap-3 lg:flex" aria-hidden="true">
+          <p className="animate-fade-up mt-8 text-sm text-muted-foreground">{hero.audienceNote}</p>
+          <div
+            className="animate-fade-up mt-10 hidden items-center gap-3 lg:flex"
+            aria-hidden="true"
+          >
             <span className="animate-scroll-cue text-gold-deep">↓</span>
             <span className="eyebrow text-[0.6rem] text-muted-foreground">
               Explore the collections
@@ -110,21 +106,16 @@ function Hero() {
 function Collections() {
   const { collections } = siteContent;
   // Asymmetric editorial grid: wider tiles at positions 0 and 5.
-  const spans = [
-    "md:col-span-2 md:row-span-2",
-    "",
-    "",
-    "",
-    "",
-    "md:col-span-2",
-    "",
-    "",
-  ];
+  const spans = ["md:col-span-2 md:row-span-2", "", "", "", "", "md:col-span-2", "", ""];
 
   return (
     <section className="bg-ivory py-20 sm:py-24" aria-labelledby="collections-title">
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-        <SectionHeading eyebrow="The Collections" title={collections.title} subtext={collections.subtext} />
+        <SectionHeading
+          eyebrow="The Collections"
+          title={collections.title}
+          subtext={collections.subtext}
+        />
         <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
           {categories.slice(0, 8).map((cat, i) => (
             <Reveal key={cat.slug} delay={(i % 4) * 60}>
@@ -172,10 +163,17 @@ function Collections() {
 function Featured() {
   const { featured } = siteContent;
   return (
-    <section className="border-y border-border bg-muted/60 py-20 sm:py-24" aria-labelledby="featured-title">
+    <section
+      className="border-y border-border bg-muted/60 py-20 sm:py-24"
+      aria-labelledby="featured-title"
+    >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading eyebrow="From the Catalogue" title={featured.title} subtext={featured.subtext} />
+          <SectionHeading
+            eyebrow="From the Catalogue"
+            title={featured.title}
+            subtext={featured.subtext}
+          />
           <Link
             to="/products"
             className="hidden shrink-0 text-sm font-semibold text-navy underline decoration-gold decoration-2 underline-offset-8 transition-colors hover:text-gold-deep sm:block"

@@ -37,11 +37,7 @@ function RequestQuotePage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Enquire"
-        title={finalCta.title}
-        subtext={finalCta.text}
-      />
+      <PageHero eyebrow="Enquire" title={finalCta.title} subtext={finalCta.text} />
 
       <section className="bg-ivory py-16 sm:py-20">
         <div className="mx-auto grid w-full max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -53,15 +49,16 @@ function RequestQuotePage() {
               >
                 Enquiring about: <strong className="text-navy">{product}</strong>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  This product has been filled in below — adjust it if you need
-                  anything else.
+                  This product has been filled in below — adjust it if you need anything else.
                 </span>
               </p>
             )}
             <QuoteForm
-              defaults={product
-                ? { productOrCategory: product, submitLabel: "Send Request" }
-                : { submitLabel: "Send Request" }}
+              defaults={
+                product
+                  ? { productOrCategory: product, submitLabel: "Send Request" }
+                  : { submitLabel: "Send Request" }
+              }
             />
           </div>
 
@@ -88,19 +85,23 @@ function RequestQuotePage() {
               <h2 className="eyebrow text-gold-deep">Good to know</h2>
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-charcoal">
                 <li className="flex gap-3">
-                  <span aria-hidden="true" className="mt-1 text-gold-deep">·</span>
-                  Mention quantities, branding or engraving needs, and your required-by
-                  date for the most accurate quotation.
+                  <span aria-hidden="true" className="mt-1 text-gold-deep">
+                    ·
+                  </span>
+                  Mention quantities, branding or engraving needs, and your required-by date for the
+                  most accurate quotation.
                 </li>
                 <li className="flex gap-3">
-                  <span aria-hidden="true" className="mt-1 text-gold-deep">·</span>
-                  Prices listed on product pages are indicative and subject to
-                  confirmation.
+                  <span aria-hidden="true" className="mt-1 text-gold-deep">
+                    ·
+                  </span>
+                  Prices listed on product pages are indicative and subject to confirmation.
                 </li>
                 <li className="flex gap-3">
-                  <span aria-hidden="true" className="mt-1 text-gold-deep">·</span>
-                  For business enquiries, {company.name} is registered with GSTIN{" "}
-                  {company.gst}.
+                  <span aria-hidden="true" className="mt-1 text-gold-deep">
+                    ·
+                  </span>
+                  For business enquiries, {company.name} is registered with GSTIN {company.gst}.
                 </li>
               </ul>
             </div>

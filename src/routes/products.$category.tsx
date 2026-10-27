@@ -54,17 +54,16 @@ function CategoryPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Collection"
-        title={category.name}
-        subtext={category.tagline}
-      />
+      <PageHero eyebrow="Collection" title={category.name} subtext={category.tagline} />
 
       <section className="bg-ivory pb-20 pt-10 sm:pb-24">
         <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
           <p className="text-sm text-muted-foreground">
             {list.length} {list.length === 1 ? "product" : "products"} ·{" "}
-            <Link to="/products" className="font-semibold text-gold-deep underline underline-offset-4">
+            <Link
+              to="/products"
+              className="font-semibold text-gold-deep underline underline-offset-4"
+            >
               View all collections
             </Link>
           </p>
