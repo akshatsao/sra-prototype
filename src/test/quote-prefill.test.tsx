@@ -1,7 +1,23 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent } from "@testing-library/react";
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRouter,
+} from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
+import { routeTree } from "@/routeTree.gen";
 import { QuoteForm } from "@/components/quote-form";
+
+function renderForm(ui: ReactNode) {
+  const router = createRouter({
+    routeTree,
+    history: createMemoryHistory({ initialEntries: ["/request-quote"] }),
+  });
+  return render(<RouterProvider router={router}>{ui}</RouterProvider>);
+}
 
 // Rule: an enquiry started from a product page automatically includes the
 // product's name and code in the quotation form.
