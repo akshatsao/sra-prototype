@@ -1,9 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import {
-  RouterProvider,
-  createMemoryHistory,
-  createRouter,
-} from "@tanstack/react-router";
+import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
+import { QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
@@ -13,6 +10,7 @@ import { QuoteForm } from "@/components/quote-form";
 function renderForm(ui: ReactNode) {
   const router = createRouter({
     routeTree,
+    context: { queryClient: new QueryClient() },
     history: createMemoryHistory({ initialEntries: ["/request-quote"] }),
   });
   return render(<RouterProvider router={router}>{ui}</RouterProvider>);
