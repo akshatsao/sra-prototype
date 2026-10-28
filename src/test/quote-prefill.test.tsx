@@ -23,7 +23,7 @@ function renderForm(ui: ReactNode) {
 // product's name and code in the quotation form.
 describe("Quote form enquiry prefill", () => {
   it("carries the product name and code into the product field", () => {
-    render(
+    renderForm(
       <QuoteForm defaults={{ productOrCategory: "Crystal Trophies (Code: 9146)" }} />,
     );
 
@@ -34,7 +34,7 @@ describe("Quote form enquiry prefill", () => {
 
 describe("Quote form validation and feedback", () => {
   it("blocks submission and shows alerts when required fields are empty", () => {
-    render(<QuoteForm />);
+    renderForm(<QuoteForm />);
 
     fireEvent.click(screen.getByRole("button", { name: /request a quote/i }));
 
@@ -44,7 +44,7 @@ describe("Quote form validation and feedback", () => {
   });
 
   it("shows a success state that never claims the enquiry was sent or stored", async () => {
-    render(<QuoteForm />);
+    renderForm(<QuoteForm />);
 
     fireEvent.change(screen.getByLabelText(/^name/i), { target: { value: "Test Buyer" } });
     fireEvent.change(screen.getByLabelText(/^phone/i), { target: { value: "9876543210" } });
