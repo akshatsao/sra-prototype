@@ -1,26 +1,23 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
-import { QueryClient } from "@tanstack/react-query";
+import { vi } from "vitest";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
-import { routeTree } from "@/routeTree.gen";
-import { QuoteForm } from "@/components/quote-form";
+// QuoteForm only uses <Link> from the router; stub it so the form renders
+// in isolation without a full router tree.
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, ...rest }: { children: ReactNode; [key: string]: unknown }) => (
+    <a {...rest}>{children}</a>
+  ),
+}));
 
-function renderForm(ui: ReactNode) {
-  const router = createRouter({
-    routeTree,
-    context: { queryClient: new QueryClient() },
-    history: createMemoryHistory({ initialEntries: ["/request-quote"] }),
-  });
-  return render(<RouterProvider router={router}>{ui}</RouterProvider>);
-}
+import { QuoteForm } from "@/components/quote-form";
 
 // Rule: an enquiry started from a product page automatically includes the
 // product's name and code in the quotation form.
 describe("Quote form enquiry prefill", () => {
   it("carries the product name and code into the product field", () => {
-    renderForm(
+    render(
       <QuoteForm defaults={{ productOrCategory: "Crystal Trophies (Code: 9146)" }} />,
     );
 
@@ -31,7 +28,7 @@ describe("Quote form enquiry prefill", () => {
 
 describe("Quote form validation and feedback", () => {
   it("blocks submission and shows alerts when required fields are empty", () => {
-    renderForm(<QuoteForm />);
+    render(<QuoteForm />);
 
     fireEvent.click(screen.getByRole("button", { name: /request a quote/i }));
 
@@ -41,7 +38,7 @@ describe("Quote form validation and feedback", () => {
   });
 
   it("shows a success state that never claims the enquiry was sent or stored", async () => {
-    renderForm(<QuoteForm />);
+    render(<QuoteForm />);
 
     fireEvent.change(screen.getByLabelText(/^name/i), { target: { value: "Test Buyer" } });
     fireEvent.change(screen.getByLabelText(/^phone/i), { target: { value: "9876543210" } });
@@ -59,6 +56,3 @@ describe("Quote form validation and feedback", () => {
     });
   }, 10000);
 });
-
-// Silence unused import if waitFor is tree-shaken by the test env.
-void waitFor;
