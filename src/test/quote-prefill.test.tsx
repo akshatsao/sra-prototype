@@ -1,5 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -56,11 +55,12 @@ describe("Quote form validation and feedback", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /request a quote/i }));
 
-    const notice = await screen.findByText(/not sent or stored online/i);
-    expect(notice).toBeInTheDocument();
-    expect(screen.queryByText(/has been emailed/i)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText(/not sent or stored online/i)).toBeInTheDocument();
+      expect(screen.queryByText(/has been emailed/i)).not.toBeInTheDocument();
+    });
   }, 10000);
 });
 
-// Re-export to satisfy tree-shaking-free test runners; waitFor is used indirectly.
+// Silence unused import if waitFor is tree-shaken by the test env.
 void waitFor;
