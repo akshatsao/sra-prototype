@@ -1,36 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import heroImage from "@/assets/hero.png";
-import personalisationImage from "@/assets/personalisation.png";
-import corporateImage from "@/assets/corporate.png";
-import aboutImage from "@/assets/about.png";
+import personalisationImage from "@/assets/optimized/personalisation.jpg";
+import corporateImage from "@/assets/optimized/corporate.jpg";
+import aboutImage from "@/assets/optimized/about.jpg";
 import { Reveal } from "@/components/reveal";
 import { ProductCard } from "@/components/product-card";
 import { SectionHeading } from "@/components/page-hero";
 import { categories, featuredProducts, siteContent, company } from "@/config/site";
-
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      {
-        title: "SRA Gifts & Awards — Trophies, Mementos, Corporate Gifts & Signage",
-      },
-      {
-        name: "description",
-        content:
-          "Celebrate achievements. Explore trophies, personalised mementos, corporate gifts and signage from SRA Gifts & Awards — and request a bulk quote.",
-      },
-      { property: "og:title", content: "SRA Gifts & Awards — Celebrate Achievements." },
-      {
-        property: "og:description",
-        content:
-          "Trophies, personalised mementos, corporate gifts and signage for businesses, institutions, events and special occasions.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
-});
+import { QuoteForm } from "@/components/quote-form";
+import { InteractiveHeroShowcase } from "@/components/interactive-hero-showcase";
 
 /* ------------------------------- Hero ------------------------------- */
 
@@ -52,18 +28,18 @@ function Hero() {
             {hero.subtext}
           </p>
           <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-4">
-            <Link
-              to={hero.primaryCta.to}
+            <a
+              href="#featured"
               className="inline-flex items-center rounded-sm bg-navy px-8 py-3.5 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-gold-deep"
             >
               {hero.primaryCta.label}
-            </Link>
-            <Link
-              to={hero.secondaryCta.to}
+            </a>
+            <a
+              href="#quote"
               className="inline-flex items-center rounded-sm border border-navy/30 px-8 py-3.5 text-sm font-semibold tracking-wide text-navy transition-colors hover:border-gold hover:text-gold-deep"
             >
               {hero.secondaryCta.label}
-            </Link>
+            </a>
           </div>
           <p className="animate-fade-up mt-8 text-sm text-muted-foreground">{hero.audienceNote}</p>
           <div
@@ -79,21 +55,8 @@ function Hero() {
 
         {/* Product arrangement */}
         <div className="relative lg:min-h-[640px]">
-          <div className="relative lg:absolute lg:inset-y-0 lg:-right-8 lg:w-[115%]">
-            <div className="relative overflow-hidden rounded-md bg-card lg:h-full lg:rounded-none lg:rounded-l-md">
-              <img
-                src={heroImage}
-                alt="A curated arrangement of a crystal trophy, wooden award plaque, gift box and metal memento"
-                width={1024}
-                height={1280}
-                fetchPriority="high"
-                className="h-auto w-full object-cover lg:h-full lg:w-full"
-              />
-              <div className="absolute bottom-5 left-5 hidden rounded-sm bg-deep-navy/85 px-5 py-3 text-ivory backdrop-blur-sm sm:block lg:left-8">
-                <p className="eyebrow text-[0.6rem] text-champagne">SRA Gifts &amp; Awards</p>
-                <p className="mt-1 font-display text-lg italic">{company.tagline}</p>
-              </div>
-            </div>
+          <div className="relative lg:absolute lg:inset-y-0 lg:-right-8 lg:w-[115%] lg:pt-2">
+            <InteractiveHeroShowcase />
           </div>
         </div>
       </div>
@@ -109,7 +72,11 @@ function Collections() {
   const spans = ["md:col-span-2 md:row-span-2", "", "", "", "", "md:col-span-2", "", ""];
 
   return (
-    <section className="bg-ivory py-20 sm:py-24" aria-labelledby="collections-title">
+    <section
+      id="collections"
+      className="bg-ivory py-20 sm:py-24"
+      aria-labelledby="collections-title"
+    >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="The Collections"
@@ -119,9 +86,8 @@ function Collections() {
         <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
           {categories.slice(0, 8).map((cat, i) => (
             <Reveal key={cat.slug} delay={(i % 4) * 60}>
-              <Link
-                to="/products/$category"
-                params={{ category: cat.slug }}
+              <a
+                href="#quote"
                 className={`group relative block h-full min-h-[220px] overflow-hidden rounded-md md:min-h-[240px] ${spans[i]}`}
               >
                 <img
@@ -141,17 +107,9 @@ function Collections() {
                     {cat.tagline}
                   </p>
                 </div>
-              </Link>
+              </a>
             </Reveal>
           ))}
-        </div>
-        <div className="mt-10">
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-navy underline decoration-gold decoration-2 underline-offset-8 transition-colors hover:text-gold-deep"
-          >
-            View the full collection →
-          </Link>
         </div>
       </div>
     </section>
@@ -164,6 +122,7 @@ function Featured() {
   const { featured } = siteContent;
   return (
     <section
+      id="featured"
       className="border-y border-border bg-muted/60 py-20 sm:py-24"
       aria-labelledby="featured-title"
     >
@@ -174,12 +133,6 @@ function Featured() {
             title={featured.title}
             subtext={featured.subtext}
           />
-          <Link
-            to="/products"
-            className="hidden shrink-0 text-sm font-semibold text-navy underline decoration-gold decoration-2 underline-offset-8 transition-colors hover:text-gold-deep sm:block"
-          >
-            Browse all products →
-          </Link>
         </div>
         <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {featuredProducts().map((product, i) => (
@@ -234,12 +187,12 @@ function CorporateSection() {
               {corporate.enquiryNote}
             </p>
             <div className="mt-8">
-              <Link
-                to={corporate.cta.to}
+              <a
+                href="#quote"
                 className="inline-flex items-center rounded-sm bg-gold px-8 py-3.5 text-sm font-semibold tracking-wide text-deep-navy transition-colors hover:bg-champagne"
               >
                 {corporate.cta.label}
-              </Link>
+              </a>
             </div>
           </div>
         </div>
@@ -277,12 +230,12 @@ function Personalisation() {
             {personalisation.body}
           </p>
           <div className="mt-9">
-            <Link
-              to={personalisation.cta.to}
+            <a
+              href="#quote"
               className="inline-flex items-center rounded-sm bg-navy px-8 py-3.5 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-gold-deep"
             >
               {personalisation.cta.label}
-            </Link>
+            </a>
           </div>
         </div>
       </div>
@@ -343,7 +296,10 @@ function Trust() {
 function FinalCta() {
   const { finalCta } = siteContent;
   return (
-    <section className="relative overflow-hidden bg-deep-navy py-20 text-center text-ivory sm:py-28">
+    <section
+      id="quote"
+      className="relative overflow-hidden bg-deep-navy py-20 text-center text-ivory sm:py-28"
+    >
       <img
         src={aboutImage}
         alt=""
@@ -362,18 +318,15 @@ function FinalCta() {
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ivory/80">
           {finalCta.text}
         </p>
-        <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <Link
-            to={finalCta.cta.to}
-            className="inline-flex items-center rounded-sm bg-gold px-9 py-3.5 text-sm font-semibold tracking-wide text-deep-navy transition-colors hover:bg-champagne"
-          >
-            {finalCta.cta.label}
-          </Link>
+        <div className="mx-auto mt-10 max-w-2xl rounded-sm bg-ivory p-6 text-left sm:p-9">
+          <QuoteForm defaults={{ submitLabel: "Send Enquiry on WhatsApp" }} />
+        </div>
+        <div className="mt-6 flex justify-center">
           <a
             href={company.phoneHref}
             className="inline-flex items-center rounded-sm border border-ivory/30 px-9 py-3.5 text-sm font-semibold tracking-wide text-ivory transition-colors hover:border-gold hover:text-gold"
           >
-            Call {company.phone}
+            Call {company.displayPhone}
           </a>
         </div>
       </div>
@@ -381,7 +334,7 @@ function FinalCta() {
   );
 }
 
-function Index() {
+export default function Index() {
   return (
     <>
       <Hero />

@@ -1,58 +1,72 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { vi } from "vitest";
-import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
-
-// QuoteForm only uses <Link> from the router; stub it so the form renders
-// in isolation without a full router tree.
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children, ...rest }: { children: ReactNode; [key: string]: unknown }) => (
-    <a {...rest}>{children}</a>
-  ),
-}));
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { QuoteForm } from "@/components/quote-form";
 
-// Rule: an enquiry started from a product page automatically includes the
-// product's name and code in the quotation form.
-describe("Quote form enquiry prefill", () => {
-  it("carries the product name and code into the product field", () => {
-    render(
-      <QuoteForm defaults={{ productOrCategory: "Crystal Trophies (Code: 9146)" }} />,
+afterEach(() => vi.restoreAllMocks());
+
+describe("quote form", () => {
+  it("preselects the selected product and its category", () => {
+    render(<QuoteForm />);
+    act(() =>
+      window.dispatchEvent(
+        new CustomEvent("quote-product", {
+          detail: { category: "Crystal Trophies", product: "Crystal Trophies (Code: 9146)" },
+        }),
+      ),
     );
-
-    const field = screen.getByLabelText(/product or category/i);
-    expect(field).toHaveValue("Crystal Trophies (Code: 9146)");
-  });
-});
-
-describe("Quote form validation and feedback", () => {
-  it("blocks submission and shows alerts when required fields are empty", () => {
-    render(<QuoteForm />);
-
-    fireEvent.click(screen.getByRole("button", { name: /request a quote/i }));
-
-    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
-    expect(screen.getByText(/please enter your name/i)).toBeInTheDocument();
-    expect(screen.getByText(/tell us the product/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/product category/i)).toHaveValue("Crystal Trophies");
+    expect(screen.getByLabelText(/product \(optional\)/i)).toHaveValue(
+      "Crystal Trophies (Code: 9146)",
+    );
   });
 
-  it("shows a success state that never claims the enquiry was sent or stored", async () => {
+  it("announces required validation errors and does not open WhatsApp", () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     render(<QuoteForm />);
+    fireEvent.click(screen.getByRole("button", { name: /send enquiry on whatsapp/i }));
+    expect(screen.getAllByRole("alert")).toHaveLength(4);
+    expect(open).not.toHaveBeenCalled();
+  });
 
-    fireEvent.change(screen.getByLabelText(/^name/i), { target: { value: "Test Buyer" } });
-    fireEvent.change(screen.getByLabelText(/^phone/i), { target: { value: "9876543210" } });
-    fireEvent.change(screen.getByLabelText(/product or category/i), {
-      target: { value: "Plastic Trophy (Code: PCC-05)" },
+  it("opens a correctly encoded, multiline enquiry for review in WhatsApp", () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    render(<QuoteForm />);
+    fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: "अनन्या & Co" } });
+    fireEvent.change(screen.getByLabelText(/contact number/i), {
+      target: { value: "+91 98765 43210" },
     });
-    fireEvent.change(screen.getByLabelText(/approximate quantity/i), {
-      target: { value: "25" },
+    fireEvent.change(screen.getByLabelText(/company \/ organisation/i), {
+      target: { value: "SRA & Sons" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /request a quote/i }));
+    fireEvent.change(screen.getByLabelText(/approximate quantity/i), { target: { value: "12" } });
+    fireEvent.change(screen.getByLabelText(/product category/i), {
+      target: { value: "Crystal Trophies" },
+    });
+    fireEvent.change(screen.getByLabelText(/product \(optional\)/i), {
+      target: { value: "Crystal Trophies (Code: 9146)" },
+    });
+    fireEvent.change(screen.getByLabelText(/customisation \/ requirements/i), {
+      target: { value: "Gold engraving &\nनाम plate" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /send enquiry on whatsapp/i }));
 
-    await waitFor(() => {
-      expect(screen.getByText(/not sent or stored online/i)).toBeInTheDocument();
-      expect(screen.queryByText(/has been emailed/i)).not.toBeInTheDocument();
-    });
-  }, 10000);
+    expect(open).toHaveBeenCalledTimes(1);
+    const rawUrl = open.mock.calls[0]?.[0];
+    expect(rawUrl).toBeTypeOf("string");
+    const url = new URL(String(rawUrl));
+    expect(url.origin + url.pathname).toBe("https://wa.me/917942955806");
+    expect([...url.searchParams.keys()]).toEqual(["text"]);
+    const message = url.searchParams.get("text") ?? "";
+    expect(message).toContain("Name: अनन्या & Co");
+    expect(message).toContain("Company / organisation: SRA & Sons");
+    expect(message).toContain("Product category: Crystal Trophies");
+    expect(message).toContain("Product: Crystal Trophies (Code: 9146)");
+    expect(message).toContain("Gold engraving &\nनाम plate");
+    expect(message).toContain("Contact number: +91 98765 43210");
+    expect(screen.getByRole("link", { name: /open whatsapp enquiry/i })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer",
+    );
+  });
 });

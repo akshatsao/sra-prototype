@@ -10,14 +10,14 @@
  * contain details the client must confirm before they are treated as fact.
  */
 
-import catPlastic from "@/assets/cat-plastic.png";
-import catWooden from "@/assets/cat-wooden.png";
-import catDisplay from "@/assets/cat-display.png";
-import catCorporate from "@/assets/cat-corporate.png";
-import catSports from "@/assets/cat-sports.png";
-import catCrystal from "@/assets/cat-crystal.png";
-import catPlaques from "@/assets/cat-plaques.png";
-import catSignage from "@/assets/cat-signage.png";
+import catPlastic from "@/assets/optimized/cat-plastic.jpg";
+import catWooden from "@/assets/optimized/cat-wooden.jpg";
+import catDisplay from "@/assets/optimized/cat-display.jpg";
+import catCorporate from "@/assets/optimized/cat-corporate.jpg";
+import catSports from "@/assets/optimized/cat-sports.jpg";
+import catCrystal from "@/assets/optimized/cat-crystal.jpg";
+import catPlaques from "@/assets/optimized/cat-plaques.jpg";
+import catSignage from "@/assets/optimized/cat-signage.jpg";
 
 /* ------------------------------ Types ------------------------------ */
 
@@ -26,7 +26,10 @@ export interface CompanyDetails {
   tagline: string;
   contactPerson: string;
   contactPersonRole: string;
-  phone: string;
+  displayPhone: string;
+  callNumber: string;
+  /** WhatsApp click-to-chat candidate in international digits; owner must confirm registration. */
+  whatsappNumber: string;
   phoneHref: string;
   addressLines: string[];
   gst: string;
@@ -90,17 +93,54 @@ export interface SiteContent {
   whyUs: { title: string; points: { title: string; text: string }[] };
   trust: { title: string; subtext: string; processSteps: { title: string; text: string }[] };
   finalCta: { title: string; text: string; cta: { label: string; to: string } };
+  quoteForm: {
+    labels: {
+      name: string;
+      contactNumber: string;
+      companyName: string;
+      quantity: string;
+      category: string;
+      product: string;
+      deliveryLocation: string;
+      requiredByDate: string;
+      requirements: string;
+      additionalInfo: string;
+      optional: string;
+    };
+    placeholders: {
+      name: string;
+      contactNumber: string;
+      companyName: string;
+      quantity: string;
+      category: string;
+      product: string;
+      deliveryLocation: string;
+      requirements: string;
+      additionalInfo: string;
+    };
+    submitLabel: string;
+    preparedEyebrow: string;
+    sentInstructions: string;
+    fallbackInstructions: string;
+    callPrompt: string;
+  };
 }
 
 /* --------------------------- Company --------------------------- */
+
+const displayPhone = "07942955806";
+const callNumber = "07942955806";
+const whatsappNumber = "+917942955806";
 
 export const company: CompanyDetails = {
   name: "SRA Gifts & Awards",
   tagline: "Trophies · Mementos · Corporate Gifts · Signage",
   contactPerson: "Sibi Rajan",
   contactPersonRole: "CEO",
-  phone: "07942955806",
-  phoneHref: "tel:07942955806",
+  displayPhone,
+  callNumber,
+  whatsappNumber,
+  phoneHref: `tel:${callNumber}`,
   addressLines: [
     "D-234, Sector 10,",
     "Noida – 201301,",
@@ -826,8 +866,8 @@ export const siteContent: SiteContent = {
     headlineLines: ["Celebrate Achievements.", "Elevate Every Occasion."],
     subtext:
       "Discover thoughtfully selected trophies, personalised mementos, corporate gifts and signage for businesses, institutions, events and special occasions.",
-    primaryCta: { label: "Explore Collection", to: "/products" },
-    secondaryCta: { label: "Request a Bulk Quote", to: "/request-quote" },
+    primaryCta: { label: "Explore Collection", to: "#featured" },
+    secondaryCta: { label: "Request a Quote", to: "#quote" },
     audienceNote: "Serving corporate, institutional and individual buyers.",
   },
   collections: {
@@ -863,13 +903,13 @@ export const siteContent: SiteContent = {
     ],
     enquiryNote:
       "Share your quantities, branding requirements and product preferences, and we will respond with product-specific options and pricing.",
-    cta: { label: "Discuss Your Requirements", to: "/contact" },
+    cta: { label: "Discuss Your Requirements", to: "#quote" },
   },
   personalisation: {
     title: "Make It Personal. Make It Memorable.",
     subtext: "Engraving, print and presentation details that carry a name, a date, a message.",
     body: "Buyers can enquire about the customisation available on each product — from name engraving on metal plates to printed and sticker-printed finishes — along with bulk-order requirements. Share your artwork and quantities, and we will confirm what is possible on the specific products you have in mind.",
-    cta: { label: "Request a Custom Quote", to: "/request-quote" },
+    cta: { label: "Request a Custom Quote", to: "#quote" },
   },
   whyUs: {
     title: "The SRA Way of Working.",
@@ -912,7 +952,40 @@ export const siteContent: SiteContent = {
   finalCta: {
     title: "Have an Occasion in Mind?",
     text: "Tell us what you need, and let's find the right products for your next event, recognition programme or gifting requirement.",
-    cta: { label: "Request a Quote", to: "/request-quote" },
+    cta: { label: "Request a Quote", to: "#quote" },
+  },
+  quoteForm: {
+    labels: {
+      name: "Full name",
+      contactNumber: "Contact number",
+      companyName: "Company / organisation",
+      quantity: "Approximate quantity",
+      category: "Product category",
+      product: "Product",
+      deliveryLocation: "Delivery location",
+      requiredByDate: "Required by",
+      requirements: "Customisation / requirements",
+      additionalInfo: "Additional information",
+      optional: "(optional)",
+    },
+    placeholders: {
+      name: "Your full name",
+      contactNumber: "e.g. 98XXXXXXXX",
+      companyName: "Your organisation",
+      quantity: "e.g. 50",
+      category: "Choose a category",
+      product: "Choose a featured product",
+      deliveryLocation: "City / delivery address",
+      requirements: "Engraving, branding, colours or other requirements",
+      additionalInfo: "Anything else we should know",
+    },
+    submitLabel: "Send Enquiry on WhatsApp",
+    preparedEyebrow: "Enquiry prepared",
+    sentInstructions:
+      "Review the prefilled enquiry in WhatsApp, then press Send to contact SRA Gifts & Awards.",
+    fallbackInstructions:
+      "If the new tab was blocked, use the link above. Your enquiry is not stored or sent by this website.",
+    callPrompt: "Prefer to speak directly? Call",
   },
 };
 
@@ -955,5 +1028,3 @@ export const siteConfig = {
   products,
   siteContent,
 };
-
-export default siteConfig;

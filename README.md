@@ -1,26 +1,26 @@
-# Sra Gifts Awards Collection
+# SRA Gifts & Awards
 
-Implement exactly the screenshot and nothing else
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://sra-gifts-awards-collection.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1866f169-9b4a-4fdd-80a4-0fd7dacc0f79).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+A single-page catalogue and quotation site for SRA Gifts & Awards. It is built with React, TypeScript, Vite and Tailwind CSS.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+## Validation
+
+```sh
+npm run build
+npm run lint
+npm run typecheck
+npm test
+npm run knip
+```
+
+## Site content and enquiries
+
+Edit branding, contact information, collections, featured products and page copy in `src/config/site.ts`. Quote requests are formatted in the browser and opened as a prefilled WhatsApp click-to-chat link. The recipient number is a candidate and must be confirmed as an active WhatsApp Business number by SRA before launch. Enquiries are not stored by the site.
+
+The current public application is a single page at `/`. Earlier catalogue page implementations and data are retained in `src/legacy/catalogue` for possible future reactivation and are not part of the application build.

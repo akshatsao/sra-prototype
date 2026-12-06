@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
 
 interface PageHeroProps {
   eyebrow: string;
@@ -24,12 +23,12 @@ export function PageHero({ eyebrow, title, subtext, cta }: PageHeroProps) {
         )}
         {cta && (
           <div className="animate-fade-up mt-8">
-            <Link
-              to={cta.to}
+            <a
+              href={cta.to}
               className="inline-flex items-center rounded-sm bg-navy px-7 py-3 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-gold-deep"
             >
               {cta.label}
-            </Link>
+            </a>
           </div>
         )}
       </div>
@@ -74,5 +73,3 @@ export function SectionHeading({
     </div>
   );
 }
-
-export default PageHero;

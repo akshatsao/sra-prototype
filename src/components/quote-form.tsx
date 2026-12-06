@@ -1,35 +1,46 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
-import { company } from "@/config/site";
+import { useEffect, useState, type FormEvent } from "react";
 
-export interface QuoteFormDefaults {
-  productOrCategory?: string;
-  heading?: string;
-  subtext?: string;
+import { categories, company, featuredProducts, siteContent } from "@/config/site";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+interface QuoteFormDefaults {
+  category?: string;
+  product?: string;
   submitLabel?: string;
 }
 
-interface FieldErrors {
-  name?: string;
-  phone?: string;
-  productOrCategory?: string;
-  quantity?: string;
-  requiredByDate?: string;
+interface QuoteValues {
+  name: string;
+  companyName: string;
+  contactNumber: string;
+  category: string;
+  product: string;
+  quantity: string;
+  requirements: string;
+  deliveryLocation: string;
+  requiredByDate: string;
+  additionalInfo: string;
 }
+
+type FieldName = keyof QuoteValues;
+type FieldErrors = Partial<Record<FieldName | "whatsapp", string>>;
+type EnquiryStatus = "idle" | "ready";
 
 const PHONE_RE = /^[+\d][\d\s\-()]{6,17}$/;
 
-function isPast(value: string) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return new Date(`${value}T00:00:00`) < today;
-}
+const blankValues = (defaults: QuoteFormDefaults): QuoteValues => ({
+  name: "",
+  companyName: "",
+  contactNumber: "",
+  category: defaults.category ?? "",
+  product: defaults.product ?? "",
+  quantity: "",
+  requirements: "",
+  deliveryLocation: "",
+  requiredByDate: "",
+  additionalInfo: "",
+});
 
-/**
- * Shared quotation enquiry form. Submission is simulated on the preview:
- * the success message must never claim the enquiry was emailed, stored or
- * delivered — it directs the buyer to the phone line for confirmation.
- */
 export function QuoteForm({
   defaults = {},
   compact = false,
@@ -37,101 +48,121 @@ export function QuoteForm({
   defaults?: QuoteFormDefaults;
   compact?: boolean;
 }) {
-  const [values, setValues] = useState({
-    name: "",
-    phone: "",
-    company: "",
-    productOrCategory: defaults.productOrCategory ?? "",
-    quantity: "",
-    customisation: "",
-    deliveryLocation: "",
-    requiredByDate: "",
-    additionalInfo: "",
-  });
+  const [values, setValues] = useState<QuoteValues>(() => blankValues(defaults));
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
+  const [status, setStatus] = useState<EnquiryStatus>("idle");
+  const [whatsAppUrl, setWhatsAppUrl] = useState("");
+  const copy = siteContent.quoteForm;
+
+  useEffect(() => {
+    const prefill = (event: Event) => {
+      const detail = (event as CustomEvent<{ category: string; product: string }>).detail;
+      if (!detail) return;
+      setValues((current) => ({ ...current, category: detail.category, product: detail.product }));
+      setErrors((current) => {
+        const { category: _categoryError, ...remaining } = current;
+        return remaining;
+      });
+      document.getElementById("qf-name")?.focus({ preventScroll: true });
+    };
+    window.addEventListener("quote-product", prefill);
+    return () => window.removeEventListener("quote-product", prefill);
+  }, []);
 
   const set =
-    (field: keyof typeof values) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setValues((v) => ({ ...v, [field]: e.target.value }));
+    (field: FieldName) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+      setValues((current) => ({ ...current, [field]: event.target.value }));
+      setErrors((current) => ({ ...current, [field]: undefined }));
+    };
 
   function validate(): FieldErrors {
     const next: FieldErrors = {};
-    if (!values.name.trim()) next.name = "Please enter your name.";
-    if (!values.phone.trim()) next.phone = "Please enter your phone number.";
-    else if (!PHONE_RE.test(values.phone.trim())) next.phone = "Please enter a valid phone number.";
-    if (!values.productOrCategory.trim())
-      next.productOrCategory = "Tell us the product or category you need.";
-    if (!values.quantity.trim()) {
-      next.quantity = "Please enter an approximate quantity.";
-    } else if (!/^\d+$/.test(values.quantity.trim()) || Number(values.quantity) <= 0) {
-      next.quantity = "Quantity should be a number greater than zero.";
+    if (!values.name.trim()) next.name = "Please enter your full name.";
+    if (!values.contactNumber.trim()) next.contactNumber = "Please enter your contact number.";
+    else if (!PHONE_RE.test(values.contactNumber.trim()))
+      next.contactNumber = "Please enter a valid contact number.";
+    if (!values.category) next.category = "Please choose a product category.";
+    if (!values.quantity.trim()) next.quantity = "Please enter an approximate quantity.";
+    else if (!/^\d+$/.test(values.quantity.trim()) || Number(values.quantity) <= 0)
+      next.quantity = "Quantity must be a number greater than zero.";
+    if (values.requiredByDate) {
+      const requested = new Date(`${values.requiredByDate}T00:00:00`);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (requested < today) next.requiredByDate = "The required-by date cannot be in the past.";
     }
-    if (values.requiredByDate && isPast(values.requiredByDate))
-      next.requiredByDate = "The required-by date cannot be in the past.";
     return next;
   }
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const found = validate();
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
-    setStatus("submitting");
-    // Simulated submission — no backend is configured on this site.
-    window.setTimeout(() => setStatus("success"), 900);
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "ready") return;
+    const nextErrors = validate();
+    setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) {
+      document.getElementById(`qf-${Object.keys(nextErrors)[0]}`)?.focus({ preventScroll: false });
+      return;
+    }
+    try {
+      const url = buildWhatsAppUrl({
+        name: values.name,
+        companyName: values.companyName,
+        contactNumber: values.contactNumber,
+        category: values.category,
+        product: values.product,
+        quantity: values.quantity,
+        requirements: values.requirements,
+        deliveryLocation: values.deliveryLocation,
+        requiredByDate: values.requiredByDate,
+        additionalInfo: values.additionalInfo,
+      });
+      setWhatsAppUrl(url);
+      window.open(url, "_blank", "noopener,noreferrer");
+      setStatus("ready");
+    } catch (error) {
+      setErrors({
+        whatsapp:
+          error instanceof Error ? error.message : "WhatsApp enquiry could not be prepared.",
+      });
+    }
   }
 
   const inputClass =
     "w-full rounded-sm border border-input bg-card px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30";
-
   const labelClass = "mb-1.5 block text-sm font-semibold text-foreground";
-
-  const errorText = (msg?: string) =>
-    msg ? (
-      <p role="alert" className="mt-1 text-xs font-medium text-destructive">
-        {msg}
+  const errorText = (field: FieldName | "whatsapp") =>
+    errors[field] ? (
+      <p
+        id={`qf-${field}-error`}
+        role="alert"
+        className="mt-1 text-xs font-medium text-destructive"
+      >
+        {errors[field]}
       </p>
     ) : null;
 
-  if (status === "success") {
+  if (status === "ready") {
     return (
-      <div className="rounded-md border border-gold/40 bg-card p-8" role="status">
-        <p className="eyebrow text-[0.65rem] text-gold-deep">Enquiry details ready</p>
+      <div
+        className="rounded-md border border-gold/40 bg-card p-6 sm:p-8"
+        role="status"
+        aria-live="polite"
+      >
+        <p className="eyebrow text-[0.65rem] text-gold-deep">{copy.preparedEyebrow}</p>
         <h3 className="mt-3 font-display text-2xl font-semibold text-navy">
-          Thank you, {values.name.split(" ")[0] || "there"}.
+          Thank you, {values.name.trim().split(/\s+/)[0]}.
         </h3>
-        <p className="mt-3 text-sm leading-relaxed text-charcoal">
-          Your enquiry for <strong>{values.productOrCategory}</strong>
-          {values.quantity ? ` (approx. ${values.quantity})` : ""} has been prepared. To place this
-          enquiry directly, call{" "}
-          <a href={company.phoneHref} className="font-semibold text-gold-deep">
-            {company.phone}
-          </a>
-          .
-        </p>
-        <p className="mt-3 rounded-sm bg-muted p-3 text-xs leading-relaxed text-muted-foreground">
-          Note: this website is currently a design preview — enquiries are not sent or stored
-          online. Your details stay on this screen only; please share them over a call.
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setStatus("idle");
-            setValues((v) => ({
-              ...v,
-              name: "",
-              phone: "",
-              quantity: "",
-              requiredByDate: "",
-              additionalInfo: "",
-            }));
-          }}
-          className="mt-6 text-sm font-semibold text-navy underline underline-offset-4 hover:text-gold-deep"
+        <p className="mt-3 text-sm leading-relaxed text-charcoal">{copy.sentInstructions}</p>
+        <a
+          href={whatsAppUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-flex rounded-sm bg-navy px-6 py-3 text-sm font-semibold text-ivory hover:bg-gold-deep"
         >
-          Submit another enquiry
-        </button>
+          Open WhatsApp enquiry
+        </a>
+        <p className="mt-3 text-xs text-muted-foreground">{copy.fallbackInstructions}</p>
       </div>
     );
   }
@@ -146,7 +177,7 @@ export function QuoteForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="qf-name" className={labelClass}>
-            Name <span aria-hidden="true">*</span>
+            {copy.labels.name} <span aria-hidden="true">*</span>
           </label>
           <input
             id="qf-name"
@@ -159,50 +190,52 @@ export function QuoteForm({
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? "qf-name-error" : undefined}
             className={inputClass}
-            placeholder="Your full name"
+            placeholder={copy.placeholders.name}
           />
-          <span id="qf-name-error">{errorText(errors.name)}</span>
+          {errorText("name")}
         </div>
         <div>
-          <label htmlFor="qf-phone" className={labelClass}>
-            Phone <span aria-hidden="true">*</span>
+          <label htmlFor="qf-contactNumber" className={labelClass}>
+            {copy.labels.contactNumber} <span aria-hidden="true">*</span>
           </label>
           <input
-            id="qf-phone"
-            name="phone"
+            id="qf-contactNumber"
+            name="contactNumber"
             type="tel"
             autoComplete="tel"
             required
-            value={values.phone}
-            onChange={set("phone")}
-            aria-invalid={!!errors.phone}
-            aria-describedby={errors.phone ? "qf-phone-error" : undefined}
+            value={values.contactNumber}
+            onChange={set("contactNumber")}
+            aria-invalid={!!errors.contactNumber}
+            aria-describedby={errors.contactNumber ? "qf-contactNumber-error" : undefined}
             className={inputClass}
-            placeholder="e.g. 98XXXXXXXX"
+            placeholder={copy.placeholders.contactNumber}
           />
-          <span id="qf-phone-error">{errorText(errors.phone)}</span>
+          {errorText("contactNumber")}
         </div>
       </div>
-
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="qf-company" className={labelClass}>
-            Company <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+          <label htmlFor="qf-companyName" className={labelClass}>
+            {copy.labels.companyName}{" "}
+            <span className="text-xs font-normal text-muted-foreground">
+              {copy.labels.optional}
+            </span>
           </label>
           <input
-            id="qf-company"
-            name="company"
+            id="qf-companyName"
+            name="companyName"
             type="text"
             autoComplete="organization"
-            value={values.company}
-            onChange={set("company")}
+            value={values.companyName}
+            onChange={set("companyName")}
             className={inputClass}
-            placeholder="Your organisation"
+            placeholder={copy.placeholders.companyName}
           />
         </div>
         <div>
           <label htmlFor="qf-quantity" className={labelClass}>
-            Approximate quantity <span aria-hidden="true">*</span>
+            {copy.labels.quantity} <span aria-hidden="true">*</span>
           </label>
           <input
             id="qf-quantity"
@@ -215,121 +248,147 @@ export function QuoteForm({
             aria-invalid={!!errors.quantity}
             aria-describedby={errors.quantity ? "qf-quantity-error" : undefined}
             className={inputClass}
-            placeholder="e.g. 50"
+            placeholder={copy.placeholders.quantity}
           />
-          <span id="qf-quantity-error">{errorText(errors.quantity)}</span>
+          {errorText("quantity")}
         </div>
       </div>
-
-      <div>
-        <label htmlFor="qf-product" className={labelClass}>
-          Product or category <span aria-hidden="true">*</span>
-        </label>
-        <input
-          id="qf-product"
-          name="productOrCategory"
-          type="text"
-          required
-          value={values.productOrCategory}
-          onChange={set("productOrCategory")}
-          aria-invalid={!!errors.productOrCategory}
-          aria-describedby={errors.productOrCategory ? "qf-product-error" : undefined}
-          className={inputClass}
-          placeholder="Product name and code, or a category"
-        />
-        <span id="qf-product-error">{errorText(errors.productOrCategory)}</span>
-      </div>
-
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="qf-delivery" className={labelClass}>
-            Delivery location{" "}
-            <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+          <label htmlFor="qf-category" className={labelClass}>
+            {copy.labels.category} <span aria-hidden="true">*</span>
+          </label>
+          <select
+            id="qf-category"
+            name="category"
+            required
+            value={values.category}
+            onChange={set("category")}
+            aria-invalid={!!errors.category}
+            aria-describedby={errors.category ? "qf-category-error" : undefined}
+            className={inputClass}
+          >
+            <option value="">{copy.placeholders.category}</option>
+            {categories.map((category) => (
+              <option key={category.slug} value={category.name}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          {errorText("category")}
+        </div>
+        <div>
+          <label htmlFor="qf-product" className={labelClass}>
+            {copy.labels.product}{" "}
+            <span className="text-xs font-normal text-muted-foreground">
+              {copy.labels.optional}
+            </span>
+          </label>
+          <select
+            id="qf-product"
+            name="product"
+            value={values.product}
+            onChange={set("product")}
+            className={inputClass}
+          >
+            <option value="">{copy.placeholders.product}</option>
+            {featuredProducts().map((product) => (
+              <option key={product.slug} value={`${product.name} (Code: ${product.code})`}>
+                {product.name} · {product.code}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="qf-deliveryLocation" className={labelClass}>
+            {copy.labels.deliveryLocation}{" "}
+            <span className="text-xs font-normal text-muted-foreground">
+              {copy.labels.optional}
+            </span>
           </label>
           <input
-            id="qf-delivery"
+            id="qf-deliveryLocation"
             name="deliveryLocation"
             type="text"
             autoComplete="address-level2"
             value={values.deliveryLocation}
             onChange={set("deliveryLocation")}
             className={inputClass}
-            placeholder="City / delivery address"
+            placeholder={copy.placeholders.deliveryLocation}
           />
         </div>
         <div>
-          <label htmlFor="qf-date" className={labelClass}>
-            Required by{" "}
-            <span className="text-xs font-normal text-muted-foreground">(optional)</span>
+          <label htmlFor="qf-requiredByDate" className={labelClass}>
+            {copy.labels.requiredByDate}{" "}
+            <span className="text-xs font-normal text-muted-foreground">
+              {copy.labels.optional}
+            </span>
           </label>
           <input
-            id="qf-date"
+            id="qf-requiredByDate"
             name="requiredByDate"
             type="date"
             value={values.requiredByDate}
             onChange={set("requiredByDate")}
             aria-invalid={!!errors.requiredByDate}
-            aria-describedby={errors.requiredByDate ? "qf-date-error" : undefined}
+            aria-describedby={errors.requiredByDate ? "qf-requiredByDate-error" : undefined}
             className={inputClass}
           />
-          <span id="qf-date-error">{errorText(errors.requiredByDate)}</span>
+          {errorText("requiredByDate")}
         </div>
       </div>
-
       <div>
-        <label htmlFor="qf-customisation" className={labelClass}>
-          Customisation requirements
+        <label htmlFor="qf-requirements" className={labelClass}>
+          {copy.labels.requirements}{" "}
+          <span className="text-xs font-normal text-muted-foreground">{copy.labels.optional}</span>
         </label>
         <textarea
-          id="qf-customisation"
-          name="customisation"
+          id="qf-requirements"
+          name="requirements"
           rows={compact ? 2 : 3}
-          value={values.customisation}
-          onChange={set("customisation")}
+          value={values.requirements}
+          onChange={set("requirements")}
           className={inputClass}
-          placeholder="Engraving, printing, branding, colours — describe what you need"
+          placeholder={copy.placeholders.requirements}
         />
       </div>
-
       <div>
-        <label htmlFor="qf-additional" className={labelClass}>
-          Additional information
+        <label htmlFor="qf-additionalInfo" className={labelClass}>
+          {copy.labels.additionalInfo}{" "}
+          <span className="text-xs font-normal text-muted-foreground">{copy.labels.optional}</span>
         </label>
         <textarea
-          id="qf-additional"
+          id="qf-additionalInfo"
           name="additionalInfo"
-          rows={compact ? 2 : 3}
+          rows={2}
           value={values.additionalInfo}
           onChange={set("additionalInfo")}
           className={inputClass}
-          placeholder="Anything else we should know about your requirement"
+          placeholder={copy.placeholders.additionalInfo}
         />
       </div>
-
+      {errors.whatsapp && (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {errors.whatsapp}
+        </p>
+      )}
       <div className="flex flex-col gap-4 pt-1">
         <button
           type="submit"
-          disabled={status === "submitting"}
-          className="inline-flex items-center justify-center rounded-sm bg-navy px-8 py-3.5 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-gold-deep disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center rounded-sm bg-navy px-8 py-3.5 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-gold-deep"
         >
-          {status === "submitting"
-            ? "Preparing your enquiry…"
-            : (defaults.submitLabel ?? "Request a Quote")}
+          {defaults.submitLabel ?? copy.submitLabel}
         </button>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Prefer to speak directly? Call{" "}
+          {copy.callPrompt}{" "}
           <a href={company.phoneHref} className="font-semibold text-gold-deep">
-            {company.phone}
+            {company.displayPhone}
           </a>
-          . Not sure what to pick?{" "}
-          <Link to="/products" className="font-semibold underline underline-offset-2">
-            Browse the collection
-          </Link>
-          .
+          . WhatsApp opens with your message ready for you to review and send.
         </p>
       </div>
     </form>
   );
 }
-
-export default QuoteForm;
