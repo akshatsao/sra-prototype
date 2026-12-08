@@ -128,9 +128,9 @@ export interface SiteContent {
 
 /* --------------------------- Company --------------------------- */
 
-const displayPhone = "07942955806";
-const callNumber = "07942955806";
-const whatsappNumber = "+917942955806";
+const displayPhone = "8929989292";
+const callNumber = "8929989292";
+const whatsappNumber = "+918929989292";
 
 export const company: CompanyDetails = {
   name: "SRA Gifts & Awards",
