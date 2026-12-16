@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { QuoteForm } from "@/components/quote-form";
+import { company } from "@/config/site";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -21,11 +22,24 @@ describe("quote form", () => {
     );
   });
 
+  it("prefills catalogue products that are not part of the legacy featured list", () => {
+    render(<QuoteForm />);
+    act(() =>
+      window.dispatchEvent(
+        new CustomEvent("quote-product", {
+          detail: { category: "Trophies & Awards", product: "Star Trophy · PI-939" },
+        }),
+      ),
+    );
+    expect(screen.getByLabelText(/product category/i)).toHaveValue("Trophies & Awards");
+    expect(screen.getByLabelText(/product \(optional\)/i)).toHaveValue("Star Trophy · PI-939");
+  });
+
   it("announces required validation errors and does not open WhatsApp", () => {
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
     render(<QuoteForm />);
     fireEvent.click(screen.getByRole("button", { name: /send enquiry on whatsapp/i }));
-    expect(screen.getAllByRole("alert")).toHaveLength(4);
+    expect(screen.getAllByRole("alert")).toHaveLength(5);
     expect(open).not.toHaveBeenCalled();
   });
 
@@ -49,13 +63,16 @@ describe("quote form", () => {
     fireEvent.change(screen.getByLabelText(/customisation \/ requirements/i), {
       target: { value: "Gold engraving &\nनाम plate" },
     });
+    fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByRole("button", { name: /send enquiry on whatsapp/i }));
 
     expect(open).toHaveBeenCalledTimes(1);
     const rawUrl = open.mock.calls[0]?.[0];
     expect(rawUrl).toBeTypeOf("string");
     const url = new URL(String(rawUrl));
-    expect(url.origin + url.pathname).toBe("https://wa.me/917942955806");
+    expect(url.origin + url.pathname).toBe(
+      `https://wa.me/${company.whatsappNumber.replace(/\D/g, "")}`,
+    );
     expect([...url.searchParams.keys()]).toEqual(["text"]);
     const message = url.searchParams.get("text") ?? "";
     expect(message).toContain("Name: अनन्या & Co");

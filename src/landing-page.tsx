@@ -2,9 +2,13 @@ import personalisationImage from "@/assets/optimized/personalisation.jpg";
 import corporateImage from "@/assets/optimized/corporate.jpg";
 import aboutImage from "@/assets/optimized/about.jpg";
 import { Reveal } from "@/components/reveal";
-import { ProductCard } from "@/components/product-card";
 import { SectionHeading } from "@/components/page-hero";
-import { categories, featuredProducts, siteContent, company } from "@/config/site";
+import {
+  categories,
+  productShowcases,
+  siteContent,
+  company,
+} from "@/config/site";
 import { QuoteForm } from "@/components/quote-form";
 import { InteractiveHeroShowcase } from "@/components/interactive-hero-showcase";
 
@@ -29,7 +33,7 @@ function Hero() {
           </p>
           <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-4">
             <a
-              href="#featured"
+              href={hero.primaryCta.to}
               className="inline-flex items-center rounded-sm bg-navy px-8 py-3.5 text-sm font-semibold tracking-wide text-ivory transition-colors hover:bg-gold-deep"
             >
               {hero.primaryCta.label}
@@ -61,6 +65,111 @@ function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+function AboutIntro() {
+  const { about } = siteContent;
+  return (
+    <section
+      className="border-y border-border bg-card py-12 sm:py-16"
+      aria-labelledby="about-title"
+    >
+      <div className="mx-auto grid w-full max-w-7xl gap-5 px-5 sm:px-8 md:grid-cols-[0.65fr_1.35fr] md:items-center">
+        <p className="eyebrow text-gold-deep">About SRA</p>
+        <div>
+          <h2
+            id="about-title"
+            className="font-display text-2xl font-semibold text-navy sm:text-3xl"
+          >
+            {about.title}
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-charcoal sm:text-base">
+            {about.text}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProductCategorySections() {
+  return (
+    <div>
+      {productShowcases.map((category, categoryIndex) => (
+        <section
+          key={category.id}
+          id={category.id}
+          className={categoryIndex === 1 ? "bg-muted/60 py-20 sm:py-24" : "bg-ivory py-20 sm:py-24"}
+          aria-labelledby={`${category.id}-title`}
+        >
+          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="eyebrow text-gold-deep">From the catalogue</p>
+                <h2
+                  id={`${category.id}-title`}
+                  className="mt-3 font-display text-3xl font-semibold text-navy sm:text-4xl"
+                >
+                  {category.title}
+                </h2>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-charcoal sm:text-base">
+                  {category.intro}
+                </p>
+              </div>
+              <a
+                href="#quote"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent("quote-product", {
+                      detail: { category: category.quoteCategory, product: "" },
+                    }),
+                  )
+                }
+                className="inline-flex w-fit shrink-0 rounded-sm bg-navy px-6 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-gold-deep"
+              >
+                Enquire about this category
+              </a>
+            </div>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {category.products.map((product) => (
+                <article
+                  key={product.name}
+                  className="overflow-hidden rounded-md border border-border bg-card shadow-[0_14px_40px_-30px_rgb(16_24_45_/_35%)]"
+                >
+                  <div className="flex aspect-[4/3] items-center justify-center bg-white p-4 sm:p-5">
+                    <img
+                      src={product.image}
+                      alt={product.alt}
+                      width={900}
+                      height={650}
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-display text-lg font-semibold text-navy">{product.name}</h3>
+                    <a
+                      href="#quote"
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent("quote-product", {
+                            detail: { category: category.quoteCategory, product: product.name },
+                          }),
+                        )
+                      }
+                      className="mt-4 inline-flex text-xs font-semibold text-gold-deep underline underline-offset-4 hover:text-navy"
+                    >
+                      Request a quote
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
   );
 }
 
@@ -108,36 +217,6 @@ function Collections() {
                   </p>
                 </div>
               </a>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------- Featured ----------------------------- */
-
-function Featured() {
-  const { featured } = siteContent;
-  return (
-    <section
-      id="featured"
-      className="border-y border-border bg-muted/60 py-20 sm:py-24"
-      aria-labelledby="featured-title"
-    >
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading
-            eyebrow="From the Catalogue"
-            title={featured.title}
-            subtext={featured.subtext}
-          />
-        </div>
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredProducts().map((product, i) => (
-            <Reveal key={product.slug} delay={(i % 3) * 70}>
-              <ProductCard product={product} />
             </Reveal>
           ))}
         </div>
@@ -338,8 +417,9 @@ export default function Index() {
   return (
     <>
       <Hero />
+      <AboutIntro />
       <Collections />
-      <Featured />
+      <ProductCategorySections />
       <CorporateSection />
       <Personalisation />
       <WhySra />

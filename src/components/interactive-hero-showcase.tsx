@@ -1,20 +1,18 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import type { TrophyViewerControls } from "@/lib/trophy-viewer";
 
 import heroImage from "@/assets/optimized/hero.jpg";
 import { company } from "@/config/site";
 
-type Tilt = { x: number; y: number; depth: number };
+type ViewerStatus = "waiting" | "loading" | "ready" | "fallback";
 
-const CENTER: Tilt = { x: 0, y: 0, depth: 0 };
-
-/** A single textured photo plane with a framed, pointer-lit 3D presentation. */
+/** Lazily renders the supplied trophy GLB. The existing hero photograph is the fallback. */
 export function InteractiveHeroShowcase() {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const visualRef = useRef<HTMLDivElement>(null);
-  const rafRef = useRef<number | null>(null);
-  const targetRef = useRef<Tilt>(CENTER);
-  const currentRef = useRef<Tilt>(CENTER);
-  const draggingRef = useRef(false);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const viewerRef = useRef<TrophyViewerControls | null>(null);
+  const pointerRef = useRef({ active: false, x: 0, y: 0 });
+  const [status, setStatus] = useState<ViewerStatus>("waiting");
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -25,148 +23,161 @@ export function InteractiveHeroShowcase() {
     return () => query.removeEventListener("change", update);
   }, []);
 
-  const paint = useCallback(() => {
-    rafRef.current = null;
-    const el = visualRef.current;
-    const frame = frameRef.current;
-    if (!el) return;
-    const target = reducedMotion ? CENTER : targetRef.current;
-    const current = currentRef.current;
-    current.x += (target.x - current.x) * 0.14;
-    current.y += (target.y - current.y) * 0.14;
-    current.depth += (target.depth - current.depth) * 0.14;
-    el.style.setProperty("--tilt-x", `${current.x.toFixed(2)}deg`);
-    el.style.setProperty("--tilt-y", `${current.y.toFixed(2)}deg`);
-    el.style.setProperty("--depth", `${current.depth.toFixed(3)}`);
-    frame?.style.setProperty("--depth", `${current.depth.toFixed(3)}`);
-    if (
-      !reducedMotion &&
-      (Math.abs(target.x - current.x) > 0.04 ||
-        Math.abs(target.y - current.y) > 0.04 ||
-        Math.abs(target.depth - current.depth) > 0.004)
-    ) {
-      rafRef.current = window.requestAnimationFrame(paint);
+  useEffect(() => {
+    const host = hostRef.current;
+    const canvas = canvasRef.current;
+    if (!host || !canvas) return;
+
+    let disposed = false;
+    let started = false;
+    let isVisible = false;
+    let observer: IntersectionObserver | undefined;
+
+    const startViewer = async () => {
+      setStatus("loading");
+      try {
+        const { createTrophyViewer } = await import("@/lib/trophy-viewer");
+        if (disposed) return;
+        viewerRef.current = createTrophyViewer(
+          canvas,
+          host,
+          reducedMotion,
+          () => {
+            if (!disposed) setStatus("ready");
+          },
+          () => {
+            if (!disposed) {
+              viewerRef.current = null;
+              setStatus("fallback");
+            }
+          },
+        );
+        viewerRef.current.setVisible(isVisible);
+      } catch {
+        if (!disposed) setStatus("fallback");
+      }
+    };
+
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const inViewport = entries.some((entry) => entry.isIntersecting);
+          isVisible = inViewport;
+          if (inViewport && !started) {
+            started = true;
+            void startViewer();
+          } else if (started) {
+            viewerRef.current?.setVisible(inViewport);
+          }
+        },
+        { rootMargin: "160px" },
+      );
+      observer.observe(host);
+    } else {
+      started = true;
+      isVisible = true;
+      void startViewer();
     }
+
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      viewerRef.current?.dispose();
+      viewerRef.current = null;
+    };
   }, [reducedMotion]);
 
-  const schedulePaint = useCallback(() => {
-    if (rafRef.current === null) rafRef.current = window.requestAnimationFrame(paint);
-  }, [paint]);
-
-  useEffect(
-    () => () => {
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
-    },
-    [],
-  );
-
-  const updateFromPoint = (clientX: number, clientY: number) => {
-    const frame = frameRef.current;
-    if (!frame || reducedMotion) return;
-    const bounds = frame.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, ((clientX - bounds.left) / bounds.width) * 2 - 1));
-    const y = Math.max(-1, Math.min(1, ((clientY - bounds.top) / bounds.height) * 2 - 1));
-    targetRef.current = { x: -y * 7, y: x * 9, depth: 1 };
-    frame.style.setProperty("--light-x", `${(x + 1) * 50}%`);
-    frame.style.setProperty("--light-y", `${(y + 1) * 50}%`);
-    schedulePaint();
+  const onPointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
+    pointerRef.current = { active: true, x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
-  const reset = () => {
-    targetRef.current = CENTER;
-    draggingRef.current = false;
-    if (frameRef.current) {
-      frameRef.current.style.setProperty("--light-x", "50%");
-      frameRef.current.style.setProperty("--light-y", "50%");
-    }
-    schedulePaint();
+  const onPointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
+    if (!pointerRef.current.active) return;
+    const dx = event.clientX - pointerRef.current.x;
+    const dy = event.clientY - pointerRef.current.y;
+    pointerRef.current.x = event.clientX;
+    pointerRef.current.y = event.clientY;
+    viewerRef.current?.rotate(dx, dy);
   };
 
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" || draggingRef.current)
-      updateFromPoint(event.clientX, event.clientY);
+  const onPointerUp = () => {
+    pointerRef.current.active = false;
+  };
+
+  const resetView = () => {
+    pointerRef.current.active = false;
+    viewerRef.current?.reset();
   };
 
   return (
     <div className="hero-showcase-wrap">
-      <div
-        ref={frameRef}
-        className="hero-showcase"
-        role="img"
-        aria-label="Interactive arrangement: crystal trophy, wooden memento, navy gift box and gold round award"
-        aria-describedby="hero-showcase-help"
-        tabIndex={0}
-        onPointerMove={onPointerMove}
-        onPointerDown={(event) => {
-          if (event.pointerType !== "mouse") {
-            draggingRef.current = true;
-            event.currentTarget.setPointerCapture(event.pointerId);
-            updateFromPoint(event.clientX, event.clientY);
-          }
-        }}
-        onPointerUp={() => {
-          draggingRef.current = false;
-        }}
-        onPointerCancel={reset}
-        onPointerLeave={() => {
-          if (!draggingRef.current) reset();
-        }}
-        onKeyDown={(event) => {
-          const amount = event.shiftKey ? 6 : 3;
-          if (event.key === "ArrowLeft")
-            targetRef.current = {
-              ...targetRef.current,
-              y: Math.max(-10, targetRef.current.y - amount),
-              depth: 1,
-            };
-          else if (event.key === "ArrowRight")
-            targetRef.current = {
-              ...targetRef.current,
-              y: Math.min(10, targetRef.current.y + amount),
-              depth: 1,
-            };
-          else if (event.key === "ArrowUp")
-            targetRef.current = {
-              ...targetRef.current,
-              x: Math.max(-8, targetRef.current.x - amount),
-              depth: 1,
-            };
-          else if (event.key === "ArrowDown")
-            targetRef.current = {
-              ...targetRef.current,
-              x: Math.min(8, targetRef.current.x + amount),
-              depth: 1,
-            };
-          else return;
-          event.preventDefault();
-          schedulePaint();
-        }}
-        onBlur={reset}
-      >
-        <div className="hero-showcase-shadow" aria-hidden="true" />
-        <div ref={visualRef} className="hero-showcase-plane">
+      <div ref={hostRef} className="trophy-stage">
+        {status !== "ready" && (
           <img
             src={heroImage}
-            alt=""
+            alt={status === "fallback" ? "A selection of SRA trophy and award designs" : ""}
+            aria-hidden={status !== "fallback"}
             width={1024}
             height={1280}
-            fetchPriority="high"
-            draggable={false}
+            className="trophy-fallback"
+            fetchPriority="low"
           />
-          <div className="hero-showcase-glint" aria-hidden="true" />
-          <div className="hero-showcase-caption" aria-hidden="true">
-            <p className="eyebrow text-[0.6rem] text-champagne">{company.name}</p>
-            <p className="mt-1 font-display text-lg italic">{company.tagline}</p>
-          </div>
+        )}
+        {status !== "fallback" && (
+          <>
+            <div className="trophy-stage-glow" aria-hidden="true" />
+            <div className="trophy-stage-shadow" aria-hidden="true" />
+            <canvas
+              ref={canvasRef}
+              className="trophy-canvas"
+              style={{ opacity: status === "ready" ? 1 : 0 }}
+              role="img"
+              aria-label="Interactive three-dimensional SRA trophy. Drag or use arrow keys to rotate."
+              tabIndex={0}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              onLostPointerCapture={onPointerUp}
+              onKeyDown={(event) => {
+                const step = event.shiftKey ? 0.18 : 0.08;
+                if (event.key === "ArrowLeft") viewerRef.current?.rotate(-step / 0.008, 0);
+                else if (event.key === "ArrowRight") viewerRef.current?.rotate(step / 0.008, 0);
+                else if (event.key === "ArrowUp") viewerRef.current?.rotate(0, -step / 0.004);
+                else if (event.key === "ArrowDown") viewerRef.current?.rotate(0, step / 0.004);
+                else return;
+                event.preventDefault();
+              }}
+            />
+            {status !== "ready" && (
+              <div className="trophy-loading" role="status" aria-live="polite">
+                <span className="trophy-loading-mark" aria-hidden="true">
+                  SRA
+                </span>
+                <span>
+                  {status === "waiting"
+                    ? "Preparing the trophy display…"
+                    : "Loading the 3D trophy…"}
+                </span>
+              </div>
+            )}
+          </>
+        )}
+        <div className="hero-showcase-caption">
+          <p className="eyebrow text-[0.6rem] text-champagne">{company.name}</p>
+          <p className="mt-1 font-display text-lg italic text-ivory">{company.tagline}</p>
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between gap-3 px-1">
-        <p id="hero-showcase-help" className="text-xs text-muted-foreground">
-          Move, drag or use arrow keys to inspect
+        <p className="text-xs text-muted-foreground">
+          {reducedMotion
+            ? "Drag or use arrow keys to inspect"
+            : "Slow rotation · drag or use arrow keys to inspect"}
         </p>
         <button
           type="button"
-          onClick={reset}
+          onClick={resetView}
           className="shrink-0 text-xs font-semibold text-gold-deep underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
         >
           Reset view

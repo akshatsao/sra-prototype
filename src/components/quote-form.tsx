@@ -23,7 +23,7 @@ interface QuoteValues {
 }
 
 type FieldName = keyof QuoteValues;
-type FieldErrors = Partial<Record<FieldName | "whatsapp", string>>;
+type FieldErrors = Partial<Record<FieldName | "whatsapp" | "privacy", string | undefined>>;
 type EnquiryStatus = "idle" | "ready";
 
 const PHONE_RE = /^[+\d][\d\s\-()]{6,17}$/;
@@ -52,7 +52,9 @@ export function QuoteForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<EnquiryStatus>("idle");
   const [whatsAppUrl, setWhatsAppUrl] = useState("");
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
   const copy = siteContent.quoteForm;
+  const productOptions = featuredProducts();
 
   useEffect(() => {
     const prefill = (event: Event) => {
@@ -83,6 +85,7 @@ export function QuoteForm({
     else if (!PHONE_RE.test(values.contactNumber.trim()))
       next.contactNumber = "Please enter a valid contact number.";
     if (!values.category) next.category = "Please choose a product category.";
+    if (!privacyAcknowledged) next.privacy = "Please acknowledge the Privacy Policy to continue.";
     if (!values.quantity.trim()) next.quantity = "Please enter an approximate quantity.";
     else if (!/^\d+$/.test(values.quantity.trim()) || Number(values.quantity) <= 0)
       next.quantity = "Quantity must be a number greater than zero.";
@@ -292,7 +295,11 @@ export function QuoteForm({
             className={inputClass}
           >
             <option value="">{copy.placeholders.product}</option>
-            {featuredProducts().map((product) => (
+            {values.product &&
+              !productOptions.some(
+                (product) => `${product.name} (Code: ${product.code})` === values.product,
+              ) && <option value={values.product}>{values.product}</option>}
+            {productOptions.map((product) => (
               <option key={product.slug} value={`${product.name} (Code: ${product.code})`}>
                 {product.name} · {product.code}
               </option>
@@ -374,6 +381,41 @@ export function QuoteForm({
           {errors.whatsapp}
         </p>
       )}
+      <div>
+        <label className="flex items-start gap-3 text-xs leading-relaxed text-charcoal">
+          <input
+            type="checkbox"
+            name="privacyAcknowledgement"
+            checked={privacyAcknowledged}
+            onChange={(event) => {
+              setPrivacyAcknowledged(event.target.checked);
+              setErrors((current) => ({ ...current, privacy: undefined }));
+            }}
+            aria-invalid={!!errors.privacy}
+            aria-describedby={errors.privacy ? "qf-privacy-error" : undefined}
+            className="mt-0.5 size-4 shrink-0 accent-navy"
+          />
+          <span>
+            {copy.privacyAcknowledgement.split("Privacy Policy")[0]}
+            <a
+              href="/privacy-policy"
+              className="font-semibold text-gold-deep underline underline-offset-2"
+            >
+              Privacy Policy
+            </a>
+            {copy.privacyAcknowledgement.split("Privacy Policy").slice(1).join("Privacy Policy")}
+          </span>
+        </label>
+        {errors.privacy && (
+          <p
+            id="qf-privacy-error"
+            role="alert"
+            className="mt-2 text-xs font-medium text-destructive"
+          >
+            {errors.privacy}
+          </p>
+        )}
+      </div>
       <div className="flex flex-col gap-4 pt-1">
         <button
           type="submit"

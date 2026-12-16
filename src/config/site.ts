@@ -67,6 +67,7 @@ export interface Product {
 }
 
 export interface SiteContent {
+  about: { title: string; text: string };
   hero: {
     eyebrow: string;
     headlineLines: [string, string];
@@ -76,7 +77,6 @@ export interface SiteContent {
     audienceNote: string;
   };
   collections: { title: string; subtext: string };
-  featured: { title: string; subtext: string };
   corporate: {
     title: string;
     subtext: string;
@@ -123,6 +123,7 @@ export interface SiteContent {
     sentInstructions: string;
     fallbackInstructions: string;
     callPrompt: string;
+    privacyAcknowledgement: string;
   };
 }
 
@@ -160,6 +161,12 @@ export const navigation: NavLink[] = [
   { label: "Corporate Solutions", to: "/corporate-solutions" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
+];
+
+export const productCategoryNavigation: NavLink[] = [
+  { label: "Trophies & Awards", to: "#trophies" },
+  { label: "Corporate Gifts", to: "#corporate-gifts" },
+  { label: "Display Systems", to: "#display-systems" },
 ];
 
 /* --------------------------- Categories --------------------------- */
@@ -219,7 +226,109 @@ export const categories: Category[] = [
     tagline: "Gifts and awards that fit no single shelf.",
     image: catCorporate,
   },
+  {
+    slug: "trophies-awards",
+    name: "Trophies & Awards",
+    tagline: "Recognition and awards for every occasion.",
+    image: "/images/trophies/star-trophy-pi-939.webp",
+  },
+  {
+    slug: "display-systems",
+    name: "Display Systems",
+    tagline: "Standees, illuminated lettering and display boards.",
+    image: "/images/display-systems/3d-letter-light-board.webp",
+  },
 ];
+
+export const productShowcases = [
+  {
+    id: "trophies",
+    quoteCategory: "Trophies & Awards",
+    title: "Trophies & Awards",
+    intro:
+      "Explore selected trophy designs from the current SRA awards catalogue, including metal and star-topped award styles.",
+    products: [
+      {
+        name: "Metal Trophy · PI-938",
+        image: "/images/trophies/metal-trophy-pi-938.webp",
+        alt: "Gold and black metal trophy with a globe detail",
+      },
+      {
+        name: "Star Trophy · PI-939",
+        image: "/images/trophies/star-trophy-pi-939.webp",
+        alt: "Gold star-topped trophy on a black base",
+      },
+      {
+        name: "Star Trophy · PI-945",
+        image: "/images/trophies/star-trophy-pi-945.webp",
+        alt: "Tall gold star trophy on a black base",
+      },
+      {
+        name: "Crystal-Detail Trophy · PI-961",
+        image: "/images/trophies/crystal-star-trophy-pi-961.webp",
+        alt: "Silver and clear trophy with a star detail",
+      },
+    ],
+  },
+  {
+    id: "corporate-gifts",
+    quoteCategory: "Corporate Gifts",
+    title: "Corporate Gifts",
+    intro:
+      "A selection of pen and gift sets from the SRA 2026–27 catalogue, suited to business gifting and recognition occasions.",
+    products: [
+      {
+        name: "Metal Pen Set · IDF 3301",
+        image: "/images/corporate-gifts/metal-pen-set-idf-3301.webp",
+        alt: "Paired pens in a red presentation case",
+      },
+      {
+        name: "Metal Pen Set · IDF 3337",
+        image: "/images/corporate-gifts/metal-pen-set-idf-3337.webp",
+        alt: "Dark metal pen pair in a red presentation case",
+      },
+      {
+        name: "Pen Gift Set · IDF 3332",
+        image: "/images/corporate-gifts/pen-gift-set-idf-3332.webp",
+        alt: "Black and gold pen pair in a red presentation case",
+      },
+      {
+        name: "Metal Pen Set · IDF 4301",
+        image: "/images/corporate-gifts/metal-pen-set-idf-4301.webp",
+        alt: "Silver and gold pen pair in a presentation case",
+      },
+    ],
+  },
+  {
+    id: "display-systems",
+    quoteCategory: "Display Systems",
+    title: "Display Systems",
+    intro:
+      "Browse examples from SRA's display system catalogue, from portable stands to illuminated business signage.",
+    products: [
+      {
+        name: "Acrylic Sandwich Board",
+        image: "/images/display-systems/acrylic-sandwich-board.webp",
+        alt: "A framed acrylic sandwich display board",
+      },
+      {
+        name: "Roll-up Standees",
+        image: "/images/display-systems/roll-up-standees.webp",
+        alt: "Three portable roll-up display stands",
+      },
+      {
+        name: "3D Letter Light Board",
+        image: "/images/display-systems/3d-letter-light-board.webp",
+        alt: "Illuminated dimensional lettering on a sign",
+      },
+      {
+        name: "RGB LED Display Board",
+        image: "/images/display-systems/rgb-led-display-board.webp",
+        alt: "Colourful RGB LED sign board",
+      },
+    ],
+  },
+] as const;
 
 /* --------------------------- Products --------------------------- */
 
@@ -861,12 +970,16 @@ export const products: Product[] = [
 /* --------------------------- Page content --------------------------- */
 
 export const siteContent: SiteContent = {
+  about: {
+    title: "Considered Products for Meaningful Moments.",
+    text: "SRA Gifts & Awards brings trophies, mementos, corporate gifts and display systems together for recognition, milestones and branded spaces. Browse a focused selection from current catalogues and send us your requirements for a quotation.",
+  },
   hero: {
     eyebrow: "Awards · Corporate Gifts · Signage",
     headlineLines: ["Celebrate Achievements.", "Elevate Every Occasion."],
     subtext:
       "Discover thoughtfully selected trophies, personalised mementos, corporate gifts and signage for businesses, institutions, events and special occasions.",
-    primaryCta: { label: "Explore Collection", to: "#featured" },
+    primaryCta: { label: "Explore Collection", to: "#trophies" },
     secondaryCta: { label: "Request a Quote", to: "#quote" },
     audienceNote: "Serving corporate, institutional and individual buyers.",
   },
@@ -874,10 +987,6 @@ export const siteContent: SiteContent = {
     title: "Made for Moments That Matter.",
     subtext:
       "Eight considered collections — from stage trophies to boardroom gifting and illuminated signage.",
-  },
-  featured: {
-    title: "A Closer Look at Our Collection.",
-    subtext: "A selection from the catalogue. Prices are indicative and subject to confirmation.",
   },
   corporate: {
     title: "Every Occasion Has a Signature.",
@@ -986,8 +1095,139 @@ export const siteContent: SiteContent = {
     fallbackInstructions:
       "If the new tab was blocked, use the link above. Your enquiry is not stored or sent by this website.",
     callPrompt: "Prefer to speak directly? Call",
+    privacyAcknowledgement:
+      "I have read the Privacy Policy and understand that my enquiry details will be used to respond and prepare a quotation. If I continue, the details will be included in a WhatsApp message for me to review and send.",
   },
 };
+
+export const legalPages = {
+  privacy: {
+    title: "Privacy Policy",
+    intro:
+      "This notice explains how SRA Gifts & Awards handles information you choose to provide while browsing this website or making a quotation enquiry.",
+    sections: [
+      {
+        title: "Information you provide",
+        paragraphs: [
+          "The Request a Quote form asks for your full name, contact number, company or organisation, approximate quantity, product category, product, delivery location, required-by date, customisation requirements and additional information. Some fields are optional. Please avoid including information that is not needed to answer your enquiry.",
+        ],
+      },
+      {
+        title: "How we use it",
+        paragraphs: [
+          "SRA Gifts & Awards uses enquiry details to understand your requirements, respond to your request and prepare or discuss a quotation. The website does not use these details for unrelated marketing.",
+          "When you choose the WhatsApp enquiry button, the form creates a prefilled message and opens WhatsApp. You can review it and decide whether to send it. If you send it, the message and your WhatsApp account details are handled by WhatsApp under its own terms and privacy practices.",
+        ],
+      },
+      {
+        title: "Website storage and service providers",
+        paragraphs: [
+          "The website is a client-side site and has no configured application backend, database, or form submission endpoint. The form values are used in your browser to prepare the WhatsApp link; the website code does not submit them to an SRA database. This does not describe what WhatsApp or infrastructure providers may process.",
+          "The site is deployed on Vercel. Hosting infrastructure may process technical request information such as IP address, browser details and requested pages in server or security logs. The business has not confirmed provider-specific log retention periods. Google Fonts is requested to render the site's typefaces; the font provider may receive technical request information when the font files load. No analytics or advertising tags are installed by this website.",
+        ],
+      },
+      {
+        title: "Cookies and similar technologies",
+        paragraphs: [
+          "The website does not intentionally set cookies for analytics, advertising or preference tracking, and it has no cookie consent tool because no optional cookies are configured. Essential infrastructure or third-party services may use technical mechanisms under their own operation. See the Cookie Policy for the current site-level details.",
+        ],
+      },
+      {
+        title: "Retention and deletion",
+        paragraphs: [
+          "The website does not retain quote form entries in a website database. If you send the message in WhatsApp, it may remain in your and the business's WhatsApp conversations and backups; retention and deletion there are controlled by the relevant account holders and WhatsApp. Hosting and font providers may retain technical logs under their own policies. SRA Gifts & Awards has not provided a separate retention schedule for enquiries received in WhatsApp; contact the business to request review or deletion of information it controls.",
+        ],
+      },
+      {
+        title: "Your questions and privacy requests",
+        paragraphs: [
+          "For a privacy question or request about an enquiry, contact SRA Gifts & Awards by phone at 8929989292 or write to the business address shown in the footer. Please identify the enquiry and the information concerned. Requests about data held by WhatsApp or another provider should also be directed to that provider.",
+        ],
+      },
+    ],
+  },
+  cookies: {
+    title: "Cookie Policy",
+    intro:
+      "This page describes cookies and similar technologies used by this website, based on the current implementation.",
+    sections: [
+      {
+        title: "What cookies are",
+        paragraphs: [
+          "Cookies are small pieces of information stored by a website in a browser. Similar technologies can store or access information in other ways.",
+        ],
+      },
+      {
+        title: "Cookies used on this website",
+        paragraphs: [
+          "The public site does not intentionally set cookies for analytics, advertising, marketing or visitor preferences. No analytics or advertising scripts are installed, and no optional cookie consent banner is needed.",
+          "The source includes a reusable sidebar component that can write a sidebar preference cookie, but that component is not used by the public site. It does not set a cookie during normal visits. Hosting, security or external providers may apply their own technical mechanisms outside the site's application code.",
+        ],
+      },
+      {
+        title: "Third-party resources",
+        paragraphs: [
+          "Google Fonts is loaded from Google's font service. The quote flow opens WhatsApp only when you choose to prepare an enquiry. These services may process technical information or apply their own technologies according to their policies. This website does not embed analytics, advertising, or social media tracking content.",
+        ],
+      },
+      {
+        title: "Managing preferences",
+        paragraphs: [
+          "Because this site has no optional cookies configured, it does not store an optional-cookie preference and there is no cookie preference control to reopen. You can use your browser settings to restrict or clear cookies; doing so may affect technical features provided by hosting or external services.",
+        ],
+      },
+    ],
+  },
+  terms: {
+    title: "Terms & Conditions",
+    intro:
+      "These terms describe use of the SRA Gifts & Awards website and its catalogue information. An enquiry is a request for information, not an order confirmation.",
+    sections: [
+      {
+        title: "Website use",
+        paragraphs: [
+          "You may use this website to review the information presented and contact SRA Gifts & Awards about its products. Please provide accurate enquiry details and do not misuse the site or its content.",
+        ],
+      },
+      {
+        title: "Product descriptions and catalogue",
+        paragraphs: [
+          "Product photographs, descriptions, sizes, materials and other catalogue details are provided as general information. Colours and appearance can vary between screens and actual products. Details that have not been verified are identified as pending verification where applicable. Please confirm the relevant product details with the business before placing an order.",
+        ],
+      },
+      {
+        title: "Indicative prices and quotations",
+        paragraphs: [
+          "Any prices shown are indicative and subject to confirmation. A final quotation depends on the selected product, quantity, customisation and other requirements confirmed directly with SRA Gifts & Awards. A quotation is not final until its details are confirmed by the business.",
+        ],
+      },
+      {
+        title: "Availability and customisation",
+        paragraphs: [
+          "Product availability, specifications, colours and customisation options must be confirmed for each enquiry. Share artwork and requirements for review; the business will confirm what can be provided for the selected product. No availability or customisation option is guaranteed by its appearance in the catalogue.",
+        ],
+      },
+      {
+        title: "Enquiries and orders",
+        paragraphs: [
+          "Submitting the quote form prepares an enquiry in WhatsApp. You choose whether to send it. The enquiry itself does not place an order or create a confirmed quotation. Confirm the product, final price and all order details directly with SRA Gifts & Awards before proceeding.",
+        ],
+      },
+      {
+        title: "Intellectual property",
+        paragraphs: [
+          "Website text, layout, branding and images are owned by or used with permission by their respective rights holders. Do not reproduce or use them commercially without permission from the relevant rights holder.",
+        ],
+      },
+      {
+        title: "Limitation",
+        paragraphs: [
+          "The website is provided for general product and contact information. To the extent permitted by applicable law, SRA Gifts & Awards is not responsible for decisions made solely on unconfirmed catalogue information or for interruptions or errors in third-party services. Nothing in these terms limits rights that cannot legally be limited.",
+        ],
+      },
+    ],
+  },
+} as const;
 
 /* --------------------------- Footer --------------------------- */
 
@@ -1024,7 +1264,9 @@ export function formatPrice(price: number): string {
 export const siteConfig = {
   company,
   navigation,
+  productCategoryNavigation,
   categories,
+  productShowcases,
   products,
   siteContent,
 };

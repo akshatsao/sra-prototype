@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildWhatsAppUrl, normalizeWhatsAppNumber } from "@/lib/whatsapp";
+import { company } from "@/config/site";
 
 const complete = {
   name: "Meera Sharma",
@@ -21,7 +22,9 @@ describe("WhatsApp click-to-chat URL", () => {
 
   it("creates a single encoded text parameter and omits empty optional fields", () => {
     const url = new URL(buildWhatsAppUrl(complete));
-    expect(url.href.startsWith("https://wa.me/917942955806?")).toBe(true);
+    expect(url.href.startsWith(`https://wa.me/${company.whatsappNumber.replace(/\D/g, "")}?`)).toBe(
+      true,
+    );
     expect([...url.searchParams.keys()]).toEqual(["text"]);
     const message = url.searchParams.get("text") ?? "";
     expect(message).toContain("Name: Meera Sharma");

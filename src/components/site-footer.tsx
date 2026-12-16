@@ -28,6 +28,22 @@ export function SiteFooter() {
           <p className="mt-2 text-xs text-ivory/50">GSTIN: {company.gst}</p>
         </div>
       </div>
+      <nav aria-label="Legal and contact links" className="border-t border-ivory/10">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap gap-x-6 gap-y-3 px-5 py-5 text-xs text-ivory/70 sm:px-8">
+          <a className="hover:text-gold" href="/privacy-policy">
+            Privacy Policy
+          </a>
+          <a className="hover:text-gold" href="/cookie-policy">
+            Cookie Policy
+          </a>
+          <a className="hover:text-gold" href="/terms-and-conditions">
+            Terms &amp; Conditions
+          </a>
+          <a className="hover:text-gold" href="/#quote">
+            Contact Us
+          </a>
+        </div>
+      </nav>
       <div className="border-t border-ivory/10 px-5 py-5 text-center text-xs text-ivory/50">
         © {new Date().getFullYear()} {company.name}. Prices indicative and subject to confirmation.
       </div>
