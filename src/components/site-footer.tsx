@@ -5,7 +5,7 @@ export function SiteFooter() {
     <footer className="bg-deep-navy text-ivory/85">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-display text-2xl font-bold text-ivory">{company.name}</p>
+          <img src="/sra-logo.png" alt="SRA Gifts & Awards — Your Recognition Partner" className="h-14 w-auto" />
           <p className="mt-2 text-sm text-ivory/70">{company.tagline}</p>
           <p className="mt-4 text-sm text-ivory/70">
             {company.contactPerson}, {company.contactPersonRole}

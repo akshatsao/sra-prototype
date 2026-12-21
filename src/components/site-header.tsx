@@ -1,22 +1,13 @@
 import { company, productCategoryNavigation, siteContent } from "@/config/site";
 
-function Wordmark({ inverted = false }: { inverted?: boolean }) {
+function Wordmark() {
   return (
     <a
       href="/"
-      className="group inline-flex items-baseline gap-2"
+      className="group inline-flex shrink-0 items-center"
       aria-label={`${company.name} — home`}
     >
-      <span
-        className={`font-display text-[1.65rem] font-bold leading-none tracking-tight ${
-          inverted ? "text-ivory" : "text-navy"
-        }`}
-      >
-        SRA
-      </span>
-      <span className={`eyebrow hidden sm:block ${inverted ? "text-champagne" : "text-gold-deep"}`}>
-        Gifts &amp; Awards
-      </span>
+      <img src="/sra-logo.png" alt="SRA Gifts & Awards — Your Recognition Partner" className="h-12 w-auto sm:h-14" />
     </a>
   );
 }
